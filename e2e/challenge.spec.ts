@@ -82,9 +82,9 @@ test.describe("afterwards", () => {
     await expect(device.page.locator(".badges li[data-earned]")).toHaveCount(3);
 
     const [picture] = await Promise.all([device.page.waitForEvent("download"), device.page.getByRole("button", { name: "Save our picture" }).click()]);
-    expect(picture.suggestedFilename()).toMatch(/\.png$/);
+    expect(picture.suggestedFilename()).toBe("family-fit-2027.png");
     const [sheet] = await Promise.all([device.page.waitForEvent("download"), device.page.getByRole("button", { name: "Save as a spreadsheet" }).click()]);
-    expect(sheet.suggestedFilename()).toMatch(/\.csv$/);
+    expect(sheet.suggestedFilename()).toBe("family-fit-2027.csv");
 
     // One forgotten on the last day can still go in; the 15th cannot.
     await device.startLog();

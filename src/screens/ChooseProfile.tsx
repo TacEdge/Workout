@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TAGLINE } from "../../shared/product";
 import { useFamily } from "../data/family";
 import { Avatar } from "../ui/Avatar";
 import { Brand } from "../ui/Brand";
@@ -21,7 +22,10 @@ export function ChooseProfile() {
 
   return (
     <main className="door door-choose">
-      <Brand />
+      <div className="door-brand" data-small>
+        <Brand />
+        <p>{TAGLINE}</p>
+      </div>
       <h1>Who are you?</h1>
       <ul className="faces">
         {participants.map((p) => (

@@ -1,6 +1,6 @@
-# TAC-EDGE Workout
+# TAC-EDGE Family Fit
 
-**Train individually. Progress together.**
+**Every move counts.**
 
 A small, private web app for a family fitness challenge. Everyone opens one family link, picks their
 profile and logs what they do; the whole family sees it at once, on every phone.
@@ -8,6 +8,9 @@ profile and logs what they do; the whole family sees it at once, on every phone.
 - **[For the family](docs/family.md)**: how to get in and how it works. Send this to everyone.
 - **[Deploying and looking after it](docs/deploy.md)**: releases, settings, fixing things.
 - **[How it is built](CLAUDE.md)**: for whoever changes the code, person or agent.
+
+The app is called **TAC-EDGE Family Fit**, or **Family Fit** for short. This repository, the Convex project,
+the GitHub environments and their secrets keep their original "workout" names on purpose; do not rename them.
 
 ## Try it on a computer
 

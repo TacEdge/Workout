@@ -1,8 +1,10 @@
 import { ACHIEVEMENT_INFO, type Earned } from "../../shared/achievements";
 import { dayOfMonth, rangeLabel } from "../../shared/dates";
 import type { Challenge, Participant } from "../../shared/model";
+import { TAGLINE } from "../../shared/product";
 import { duration, type FamilyStats } from "../../shared/stats";
 import { peakFaces, ridgePeaks } from "../ui/Ridge";
+import familyFit from "../ui/family-fit.svg";
 import lockup from "../ui/tacedge-lockup-cream.svg";
 
 /**
@@ -64,10 +66,8 @@ export const drawPoster = async ({ challenge, participants, stats, earned, days 
 
   const mark = await loadImage(lockup);
   c.drawImage(mark, M, 78, 260, (260 * 391) / 1978);
-  c.fillStyle = LIME;
-  c.font = "700 44px Play";
+  c.drawImage(await loadImage(familyFit), M + 284, 73, 266, (266 * 1060) / 4611);
   c.textBaseline = "alphabetic";
-  c.fillText("Workout", M + 282, 121);
 
   c.fillStyle = CREAM;
   c.font = "700 92px Play";
@@ -75,6 +75,11 @@ export const drawPoster = async ({ challenge, participants, stats, earned, days 
   c.fillStyle = SAGE;
   c.font = "500 34px 'Be Vietnam Pro'";
   c.fillText(rangeLabel(challenge.startDate, challenge.endDate), M, 320);
+  c.fillStyle = LIME;
+  c.font = "600 34px 'Be Vietnam Pro'";
+  c.textAlign = "right";
+  c.fillText(TAGLINE, W - M, 320);
+  c.textAlign = "left";
 
   // The range.
   const floor = 790;
@@ -192,5 +197,5 @@ export const drawPoster = async ({ challenge, participants, stats, earned, days 
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("This phone could not make the picture");
-  return new File([blob], `family-challenge-${challenge.startDate.slice(0, 4)}.png`, { type: "image/png" });
+  return new File([blob], `family-fit-${challenge.startDate.slice(0, 4)}.png`, { type: "image/png" });
 };

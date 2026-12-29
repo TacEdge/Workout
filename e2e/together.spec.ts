@@ -90,7 +90,7 @@ test("the spreadsheet has one row for each person in each session, and opens in 
   const device = await (await phone()).open("Aroha");
   await device.go("Family");
   const [download] = await Promise.all([device.page.waitForEvent("download"), device.page.getByRole("button", { name: "Save as a spreadsheet" }).click()]);
-  expect(download.suggestedFilename()).toMatch(/\.csv$/);
+  expect(download.suggestedFilename()).toBe("family-fit-2027.csv");
   const chunks: Buffer[] = [];
   for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
   const bytes = Buffer.concat(chunks);

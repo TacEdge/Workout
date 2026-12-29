@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LogOut, Smartphone, Target, UserPlus } from "lucide-react";
 import { useConvex } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import { PRODUCT } from "../../shared/product";
 import { goalAmount } from "../../shared/stats";
 import { useMe } from "../data/family";
 import { session } from "../data/session";
@@ -19,7 +20,7 @@ export const shareInvite = async (challengeName: string): Promise<void> => {
   const url = inviteLink(code);
   if (navigator.share) {
     try {
-      await navigator.share({ title: "TAC-EDGE Workout", text: `Join our ${challengeName}`, url });
+      await navigator.share({ title: PRODUCT, text: `Join our ${challengeName}`, url });
       return;
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;

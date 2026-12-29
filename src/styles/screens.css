@@ -105,20 +105,23 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: var(--lime);
-  font: 700 19px/1 var(--te-display);
 }
 .brand img {
   width: 104px;
   height: auto;
 }
+.brand .wordmark {
+  width: 105px;
+}
 .brand[data-large] {
   flex-direction: column;
-  gap: 14px;
-  font-size: 34px;
+  gap: 12px;
 }
 .brand[data-large] img {
-  width: 228px;
+  width: 164px;
+}
+.brand[data-large] .wordmark {
+  width: 252px;
 }
 .me {
   display: grid;
@@ -715,8 +718,11 @@
   font-size: 17px;
   color: var(--te-sage);
 }
-.door-brand p span {
-  white-space: nowrap;
+.door-brand[data-small] {
+  gap: 8px;
+}
+.door-brand[data-small] p {
+  font-size: 15px;
 }
 .door-card {
   display: grid;
@@ -952,8 +958,11 @@
   .figures dd {
     font-size: 23px;
   }
-  .brand img {
+  .brand:not([data-large]) img {
     width: 88px;
+  }
+  .brand:not([data-large]) .wordmark {
+    width: 90px;
   }
   .calendar {
     gap: 5px 3px;

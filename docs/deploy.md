@@ -1,4 +1,4 @@
-# Deploying and looking after TAC-EDGE Workout
+# Deploying and looking after TAC-EDGE Family Fit
 
 Everything runs on [Convex](https://convex.dev): the data, the live updates and the website itself. There
 is no other server. A family of six is far inside Convex's free plan.

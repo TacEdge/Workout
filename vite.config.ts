@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { PRODUCT, PRODUCT_SHORT, TAGLINE } from "./shared/product";
 
 /** Where the data lives. The deployment sets it; on this computer it is dev/local-convex.ts. */
 const convexUrl = process.env.VITE_CONVEX_URL ?? "http://127.0.0.1:3210";
@@ -39,9 +40,9 @@ export default defineConfig({
       // File names here carry no dashes: the host keeps anything that looks hashed for a year.
       manifest: {
         id: "/",
-        name: "TAC-EDGE Workout",
-        short_name: "Workout",
-        description: "Train individually. Progress together.",
+        name: PRODUCT,
+        short_name: PRODUCT_SHORT,
+        description: TAGLINE,
         start_url: "/",
         scope: "/",
         display: "standalone",

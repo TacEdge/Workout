@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PRODUCT, PRODUCT_SHORT, TAGLINE } from "../../shared/product";
 
 /** Safe to run against production: it reads the public files and tries one wrong code. */
 
@@ -13,6 +14,9 @@ test("the site is served, on every address, with what a phone needs to install i
     expect(response?.status(), path).toBe(200);
     await expect(page.getByLabel("Family code")).toBeVisible();
   }
+  await expect(page).toHaveTitle(PRODUCT);
+  const manifest = (await (await request.get("/manifest.webmanifest")).json()) as Record<string, string>;
+  expect([manifest.name, manifest.short_name, manifest.description]).toEqual([PRODUCT, PRODUCT_SHORT, TAGLINE]);
   for (const [path, type] of [
     ["/manifest.webmanifest", /json/],
     ["/sw.js", /javascript/],

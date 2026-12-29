@@ -1,6 +1,6 @@
-# Family Fitness Challenge
+# TAC-EDGE Family Fit
 
-**2 to 14 January 2027. Train individually. Progress together.**
+**Every move counts.** Our Family Fitness Challenge, 2 to 14 January 2027.
 
 ### Get in
 

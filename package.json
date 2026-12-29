@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "TAC-EDGE Workout: a private family fitness challenge. Train individually. Progress together.",
+  "description": "TAC-EDGE Family Fit: a private family fitness challenge. Every move counts.",
   "engines": {
     "node": ">=22"
   },

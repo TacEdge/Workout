@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useConvex, useConvexConnectionState } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { MIN_CODE } from "../../shared/model";
+import { TAGLINE } from "../../shared/product";
 import { refusal } from "../data/errors";
 import { session } from "../data/session";
 import { codeFrom, codeInAddress } from "../lib/invite";
@@ -69,9 +70,7 @@ export function Entry() {
     <main className="door">
       <div className="door-brand">
         <Brand large />
-        <p>
-          Train individually. <span>Progress together.</span>
-        </p>
+        <p>{TAGLINE}</p>
       </div>
       {opening ? (
         <p className="door-opening" role="status">

@@ -1,4 +1,4 @@
-# TAC-EDGE Workout: guide for whoever changes the code
+# TAC-EDGE Family Fit: guide for whoever changes the code
 
 A private app for one family's fitness challenge. Judge every change on Clarity, Simplicity, Speed,
 Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging a workout stays under 15 seconds.
@@ -13,6 +13,10 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging a work
 4. **Nothing that ranks, shames or measures bodies**: no calories, weight, leaderboards, streaks lost or
    comment on rest days.
 5. Independent of every other TAC-EDGE system. The brand was copied from TAC-EDGE Lab; nothing connects to it.
+
+6. **The name people see is in `shared/product.ts`** (and `index.html`, which a test keeps in step): TAC-EDGE
+   Family Fit, "Every move counts." Technical names (this repository, `tac-edge-workout`, the secrets,
+   storage keys) stay as they are. "Log workout" is the action, not the product, and stays.
 
 ## Where things are
 

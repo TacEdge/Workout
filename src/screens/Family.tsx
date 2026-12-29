@@ -41,7 +41,7 @@ export function SpreadsheetButton() {
   const family = useMe();
   const save = async (): Promise<void> => {
     const snapshot: Snapshot = { challenge: family.challenge, meId: family.me.id, participants: family.participants, activities: family.activities };
-    const file = new File([activityCsv(snapshot)], `family-workouts-${family.challenge.startDate.slice(0, 4)}.csv`, { type: "text/csv" });
+    const file = new File([activityCsv(snapshot)], `family-fit-${family.challenge.startDate.slice(0, 4)}.csv`, { type: "text/csv" });
     if ((await giveFile(file, "Family workouts")) === "downloaded") toast("plain", "Spreadsheet downloaded", file.name);
   };
   return (
