@@ -374,6 +374,8 @@
   width: 100%;
   padding: 6px 0;
   font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
 }
 .profiles button[aria-pressed="true"] {
   font-weight: 700;
@@ -413,5 +415,10 @@
   .today .avatar svg:first-child {
     width: 42px !important;
     height: 42px !important;
+  }
+}
+@media (max-width: 359px) {
+  .types span {
+    font-size: 11px;
   }
 }

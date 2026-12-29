@@ -790,6 +790,8 @@
 .faces button {
   display: grid;
   justify-items: center;
+  align-content: start;
+  height: 100%;
   gap: 10px;
   width: 100%;
   padding: 16px 8px 14px;
