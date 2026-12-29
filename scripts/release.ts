@@ -12,6 +12,7 @@ import { appendFileSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { TRY_OUT } from "../dev/example";
 import { addSampleWorkouts } from "../dev/sample";
+import { dayIn } from "../shared/dates";
 
 type Target = "development" | "production";
 const KIND: Record<Target, string> = { development: "dev:", production: "prod:" };
@@ -41,9 +42,13 @@ const family = (): typeof TRY_OUT => {
 };
 const challenge = family();
 
-/** Whatever a tool says, without the private parts. */
+/** Whatever a tool says, without the private parts: secrets, and the lines naming the Convex account. */
 const discreet = (text: string): string =>
-  [key, challenge.code, ...(target === "production" ? challenge.participants : [])].reduce((t, secret) => t.replaceAll(secret, "[private]"), text);
+  [key, challenge.code, ...(target === "production" ? challenge.participants : [])]
+    .reduce((t, secret) => t.replaceAll(secret, "[private]"), text)
+    .split("\n")
+    .filter((line) => !/▌|dashboard\.convex\.dev/.test(line))
+    .join("\n");
 
 const convex = (...args: string[]): string => {
   const result = spawnSync(process.execPath, ["node_modules/convex/bin/main.js", ...args], { encoding: "utf8" });
@@ -52,9 +57,11 @@ const convex = (...args: string[]): string => {
 };
 
 // --- The app and its functions --------------------------------------------------------------------
+console.log(`Releasing to ${target}. This takes about half a minute.`);
 const { FAMILY_NAMES: _names, FAMILY_CODE: _code, ...buildEnv } = process.env;
-const deployed = spawnSync("npx", ["--no-install", "@convex-dev/static-hosting", "deploy"], { stdio: "inherit", env: buildEnv });
-if (deployed.status !== 0) stop("the app was not deployed.");
+const deployed = spawnSync("npx", ["--no-install", "@convex-dev/static-hosting", "deploy"], { encoding: "utf8", env: buildEnv, maxBuffer: 64 * 1024 * 1024 });
+if (deployed.status !== 0) stop(`the app was not deployed.\n${discreet(`${deployed.stdout}\n${deployed.stderr}`)}`);
+console.log("The app and its functions are deployed.");
 
 const secrets = [key, key.split("|")[1] ?? key, ...(target === "production" ? [challenge.code] : [])];
 for (const file of readdirSync("dist", { recursive: true, withFileTypes: true })) {
@@ -83,4 +90,7 @@ const now = status();
 console.log(`\nThe ${target} site: ${urls.siteUrl}`);
 console.log(`Challenge: ${now.startDate} to ${now.endDate}, ${now.timeZone}`);
 console.log(`People: ${now.participants}. Phones signed in: ${now.devices}. Workouts recorded: ${now.activities}.`);
+if (target === "production" && dayIn(now.timeZone, Date.now()) < now.startDate && now.activities > 0) {
+  stop("the challenge has not begun, but there are workouts in it. The release is live; clear these before the first day.");
+}
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `site=${urls.siteUrl}\n`);
