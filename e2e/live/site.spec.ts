@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+
+/** Safe to run against production: it reads the public files and tries one wrong code. */
+
+test("the site is served, on every address, with what a phone needs to install it", async ({ page, request }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") problems.push(m.text());
+  });
+  for (const path of ["/", "/activity", "/progress", "/family"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    await expect(page.getByLabel("Family code")).toBeVisible();
+  }
+  for (const [path, type] of [
+    ["/manifest.webmanifest", /json/],
+    ["/sw.js", /javascript/],
+    ["/icon180.png", /png/],
+    ["/icon512.png", /png/],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toMatch(type);
+  }
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  expect(problems).toEqual([]);
+});
+
+test("a wrong code is refused", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Family code").fill("0000-0000-0000");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByLabel("Family code")).toBeVisible();
+});

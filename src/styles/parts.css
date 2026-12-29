@@ -1,0 +1,593 @@
+/* --- Buttons: one family. Lime is the way forward; everything else steps back. --- */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform var(--te-motion);
+}
+.button:active {
+  transform: scale(0.985);
+}
+.button-lime {
+  background: var(--lime);
+  border-color: var(--te-forest);
+  color: var(--te-forest);
+  min-height: 58px;
+  font-size: 18px;
+}
+.button-lime[data-incomplete] {
+  background: var(--te-tint);
+  border-color: var(--te-olive-edge);
+  color: var(--te-ink-60);
+}
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+.button-forest {
+  background: var(--te-forest);
+  color: var(--te-cream);
+}
+.button-outline {
+  background: var(--te-card);
+  border: 1.5px solid var(--te-olive-edge);
+  color: var(--te-forest);
+}
+.button-danger {
+  background: var(--te-brick);
+  color: #fff;
+}
+.button-text {
+  color: var(--te-forest);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+.button-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 12px;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--te-ink-60);
+  flex: none;
+}
+
+/* --- Avatars --- */
+.avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+}
+.avatar > svg:first-child {
+  border-radius: 50%;
+}
+.avatar[data-done]::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 4px solid var(--lime);
+  box-shadow: 0 0 0 1.5px var(--te-forest);
+}
+.avatar-tick {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 21px;
+  height: 21px;
+}
+.avatar-tick circle {
+  fill: var(--te-forest);
+  stroke: var(--te-card);
+  stroke-width: 1.4;
+}
+.avatar-tick path {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.avatar-stack {
+  display: inline-flex;
+  flex: none;
+}
+.avatar-stack .avatar {
+  box-shadow: 0 0 0 2px var(--te-card);
+}
+.avatar-stack .avatar + .avatar {
+  margin-left: -7px;
+}
+
+/* --- Cards, sections, figures --- */
+.card {
+  background: var(--te-card);
+  border: 1px solid var(--te-line);
+  border-radius: var(--te-r-panel);
+}
+.section {
+  display: grid;
+  gap: 12px;
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.section-head h2 {
+  font: 700 20px/1.2 var(--te-display);
+}
+.section-head > span {
+  color: var(--te-ink-60);
+  font-size: 14px;
+}
+.more {
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0 4px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--te-card);
+  border: 1px solid var(--te-line);
+  border-radius: var(--te-r-panel);
+  padding: 16px 4px 14px;
+}
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0 6px;
+  text-align: center;
+}
+.figures > div + div {
+  border-left: 1px solid var(--te-line);
+}
+.figures dd {
+  font: 700 28px/1.05 var(--te-display);
+  white-space: nowrap;
+}
+.figures dt {
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--te-ink-60);
+}
+.blank {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 36px 20px;
+  border-radius: var(--te-r-panel);
+  background: var(--te-tint);
+  text-align: center;
+  color: var(--te-ink-60);
+}
+.blank .button {
+  width: auto;
+  min-width: 200px;
+}
+.aside {
+  color: var(--te-ink-60);
+}
+
+/* --- Sessions --- */
+.sessions > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 10px;
+}
+.sessions > li + li {
+  border-top: 1px solid var(--te-line);
+}
+.session-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 4px 14px 14px;
+}
+.session-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--te-sage-tint);
+  color: var(--te-forest);
+  flex: none;
+}
+.session[data-family] .session-icon {
+  background: var(--te-forest);
+  color: var(--lime);
+}
+.session-text {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.session-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--te-ink-60);
+}
+.session-what {
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--te-ink);
+}
+.session-what b {
+  white-space: nowrap;
+}
+.session-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 14px;
+  color: var(--te-ink-60);
+}
+.session-facts em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--leaf-text);
+}
+.session-note {
+  font-size: 15px;
+  color: var(--te-ink);
+}
+.high-five {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 24px;
+  border: 1.5px solid var(--te-olive-edge);
+  color: var(--te-forest);
+  font-size: 15px;
+  flex: none;
+  transition: transform var(--te-motion);
+}
+.high-five:active {
+  transform: scale(0.9) rotate(-8deg);
+}
+.high-five[aria-pressed="true"] {
+  background: var(--lime);
+  border-color: var(--te-forest);
+}
+.high-five[aria-pressed="true"] svg {
+  animation: wave 420ms ease;
+}
+.high-five[data-own] {
+  border-color: transparent;
+  background: var(--lime-tint);
+}
+@keyframes wave {
+  30% {
+    transform: rotate(-22deg) scale(1.25);
+  }
+  65% {
+    transform: rotate(14deg) scale(1.1);
+  }
+}
+
+/* --- Badges --- */
+.badge {
+  --badge-ground: var(--te-card);
+  --badge-lime: #c3c9b6;
+  --badge-pale: #d5dacb;
+  --badge-dim: #e6e9dd;
+  flex: none;
+}
+.badge-stone {
+  fill: var(--te-card);
+  stroke: var(--te-rule);
+  stroke-width: 2;
+}
+.badge-facet {
+  fill: none;
+}
+.badge[data-earned] {
+  --badge-ground: var(--te-forest);
+  --badge-lime: var(--lime);
+  --badge-pale: var(--te-cream);
+  --badge-dim: var(--te-olive);
+}
+.badge[data-earned] .badge-stone {
+  fill: var(--te-forest);
+  stroke: none;
+}
+.badge[data-earned] .badge-facet {
+  fill: #1f3d1d;
+}
+.badge-number {
+  font: 700 38px var(--te-display);
+}
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 20px 8px;
+}
+.badges li,
+.latest li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  text-align: center;
+}
+.badges b,
+.latest b {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.badges li:not([data-earned]) b {
+  color: var(--te-ink-60);
+}
+.badges span,
+.latest span {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--te-ink-60);
+}
+.latest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* --- People and choices --- */
+.people {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.people label,
+.today li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+.people label {
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+.people input,
+.types input,
+.minutes input[type="radio"],
+.days input,
+.choice input,
+.filter-people input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.people span:last-child,
+.today-person > span:nth-child(2) {
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--te-ink-60);
+}
+.people input:checked ~ span:last-child {
+  color: var(--te-ink);
+  font-weight: 600;
+}
+.people label:has(:focus-visible),
+.types label:has(:focus-visible),
+.minutes label:has(:focus-visible),
+.days label:has(:focus-visible),
+.choice label:has(:focus-visible),
+.filter-people label:has(:focus-visible) {
+  outline: 3px solid var(--te-forest);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.choice {
+  display: flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--te-sage-tint);
+}
+.choice label {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.choice label span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 11px;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+}
+.choice input:checked + span {
+  background: var(--te-forest);
+  color: var(--te-cream);
+  font-weight: 600;
+}
+
+/* --- Messages --- */
+.form-problem {
+  color: var(--te-brick);
+  font-weight: 500;
+  font-size: 15px;
+}
+.form-notice {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--te-ochre-tint);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.empty {
+  color: var(--te-ink-60);
+}
+.confirm {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--te-tint);
+}
+.confirm p {
+  font-weight: 500;
+}
+.menu li + li {
+  border-top: 1px solid var(--te-line);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 16px;
+  font-weight: 500;
+}
+.menu button > span {
+  flex: 1;
+}
+.menu button > small {
+  font-size: 14px;
+  color: var(--te-ink-60);
+}
+.toaster {
+  position: fixed;
+  inset: auto 0 calc(var(--nav-height) + env(safe-area-inset-bottom) + 14px) 0;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 22px 10px 12px;
+  border-radius: 28px;
+  background: var(--te-forest);
+  color: var(--te-cream);
+  box-shadow: var(--te-shadow-lg), 0 0 0 2px var(--te-cream);
+  animation: rise 260ms cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+.toast > span:last-child {
+  display: grid;
+  line-height: 1.3;
+}
+.toast > span:last-child span {
+  font-size: 14px;
+  color: var(--te-sage);
+}
+.toast-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--te-cream);
+  color: var(--te-forest);
+  flex: none;
+}
+.toast[data-tone="saved"] .toast-icon {
+  background: var(--lime);
+}
+.toast-icon > svg {
+  stroke-width: 3;
+}
+.toast[data-tone="saved"] .toast-icon > svg {
+  animation: pop 420ms cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px) scale(0.94);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.2) rotate(-30deg);
+  }
+}
+.leaves {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.leaves svg {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  fill: var(--shade);
+  opacity: 0;
+  animation: leaf 1100ms cubic-bezier(0.15, 0.7, 0.4, 1) var(--wait) both;
+}
+@keyframes leaf {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) + 60px)) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaves {
+    display: none;
+  }
+}

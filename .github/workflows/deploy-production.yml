@@ -1,0 +1,63 @@
+# The family's real challenge. Never runs by itself: someone starts it by hand, from main, and types the word.
+name: Deploy to production
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "production" to put this version on the family’s site'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  confirm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check this was meant
+        run: |
+          [ "$CONFIRM" = "production" ] || { echo 'Nothing was deployed: the confirmation was not "production".'; exit 1; }
+          [ "$REF" = "refs/heads/main" ] || { echo "Nothing was deployed: production is released from main only."; exit 1; }
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          REF: ${{ github.ref }}
+
+  check:
+    needs: confirm
+    uses: ./.github/workflows/check.yml
+
+  deploy:
+    needs: check
+    if: github.repository == 'TacEdge/Workout'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: tac-edge-workout-production
+      url: ${{ steps.release.outputs.site }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy the app and set up the challenge
+        id: release
+        run: node --import tsx scripts/release.ts production
+        env:
+          # Only this step can read these.
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_PROD_DEPLOY_KEY }}
+          FAMILY_NAMES: ${{ secrets.FAMILY_NAMES }}
+          FAMILY_CODE: ${{ secrets.FAMILY_CODE }}
+      - run: npx playwright install --with-deps chromium
+      - name: Look at the live site, without signing in
+        run: npm run e2e:live -- site
+        env:
+          SITE: ${{ steps.release.outputs.site }}

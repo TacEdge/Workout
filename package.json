@@ -1,0 +1,47 @@
+{
+  "name": "tacedge-workout",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TAC-EDGE Workout: a private family fitness challenge. Train individually. Progress together.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "backend": "tsx dev/local-convex.ts",
+    "build": "vite build",
+    "preview": "vite build && tsx dev/local-convex.ts",
+    "check": "tsc && tsc -p convex/tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test --trace off",
+    "e2e:live": "playwright test -c playwright.live.config.ts --trace off"
+  },
+  "dependencies": {
+    "@convex-dev/static-hosting": "^0.2.2",
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "@fontsource/play": "^6.0.1",
+    "convex": "^1.52.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@edge-runtime/vm": "^5.0.0",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "convex-test": "^0.0.76",
+    "playwright-core": "1.63.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
+  }
+}

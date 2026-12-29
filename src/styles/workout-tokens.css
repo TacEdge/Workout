@@ -1,0 +1,17 @@
+/*
+ * What TAC-EDGE Workout adds to the brand's own tokens (brand-tokens.css, copied verbatim).
+ * Lime Leaf is TAC-EDGE's statement colour. Here it leads: the main action, progress, what is done
+ * and what is won. It is always a fill with Forest on it, or a mark on Forest; it is never text or
+ * a thin line on a light ground, where it is only 1.5:1.
+ */
+:root {
+  --lime: #BCD747;
+  --lime-shade: #86A02A;   /* the shaded side of a lime shape, never a second colour */
+  --lime-tint: #EDF4CC;    /* a quiet lime ground under Forest text */
+  --leaf-text: #48591A;    /* a lime-family text for light grounds: 7:1 on white */
+
+  --nav-height: 72px;
+  --page: 20px;
+  --gap: 16px;
+  --column: 600px;
+}
