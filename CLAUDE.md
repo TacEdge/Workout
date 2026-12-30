@@ -60,3 +60,5 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging an act
 ## Before a push
 
 `npm run check && npm test && npm run e2e`. A push deploys to the development site.
+`e2e/live/` is not part of `npm run e2e`: it runs against the development site after each deploy, and presses
+the same buttons by name. When the words on a button change, change them there too.

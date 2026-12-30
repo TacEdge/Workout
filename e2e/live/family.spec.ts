@@ -24,12 +24,11 @@ test("two phones share one record, live: log, see, high five, refresh, correct a
   const note = `Automatic check ${Date.now()}`;
   const mine = (phone: Phone) => phone.page.locator("main .session").filter({ hasText: note });
   await one.startLog();
-  await one.pick("Family");
+  await one.pick("Together");
   await one.who("Ben");
   await one.pick("Hiking");
   await one.pick("30 minutes");
-  await one.sheet.getByRole("button", { name: "Add effort or a note" }).click();
-  await one.sheet.getByLabel("Note").fill(note);
+  await one.sheet.getByLabel("What did you do?").fill(note);
   const began = Date.now();
   await one.sheet.locator(".sheet-foot button").click();
   await expect(one.toast).toContainText("Saved");
@@ -40,7 +39,8 @@ test("two phones share one record, live: log, see, high five, refresh, correct a
 
   await one.go("Activity");
   await mine(two).getByRole("button", { name: /^High five/ }).click();
-  await expect(mine(one).getByLabel("1 high five")).toBeVisible();
+  await expect(mine(one).locator(".fives-from")).toContainText("1 high five");
+  await expect(one.toast.filter({ hasText: "High five from Max" })).toBeVisible();
 
   await one.page.reload();
   await expect(mine(one)).toHaveCount(1);
