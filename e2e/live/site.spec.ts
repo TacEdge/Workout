@@ -20,8 +20,10 @@ test("the site is served, on every address, with what a phone needs to install i
   for (const [path, type] of [
     ["/manifest.webmanifest", /json/],
     ["/sw.js", /javascript/],
-    ["/icon180.png", /png/],
-    ["/icon512.png", /png/],
+    ["/peaks180.png", /png/],
+    ["/peaks192.png", /png/],
+    ["/peaks512.png", /png/],
+    ["/peaksmaskable512.png", /png/],
   ] as const) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);

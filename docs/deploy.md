@@ -47,6 +47,10 @@ is refused, with nothing changed, if the names are in a different order, if some
 dates would leave out a day that has an activity. Phones pick up a new version by themselves, the next time
 the app is put away and opened again.
 
+A changed home-screen icon reaches Android phones by itself, in a day or so. An iPhone keeps the icon it was
+given: to change it, remove Family Fit from the home screen and add it again from the family link. The person's
+records are not on the phone, so nothing is lost, but let anything marked "not saved yet" send first.
+
 For a second pair of eyes, turn on **Required reviewers** in the production environment's settings.
 
 ## Looking after it

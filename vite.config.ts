@@ -51,9 +51,9 @@ export default defineConfig({
         theme_color: "#112411",
         lang: "en-NZ",
         icons: [
-          { src: "/icon192.png", sizes: "192x192", type: "image/png" },
-          { src: "/icon512.png", sizes: "512x512", type: "image/png" },
-          { src: "/maskable512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "/peaks192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/peaks512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/peaksmaskable512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {

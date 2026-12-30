@@ -14,10 +14,25 @@ test("can be added to the home screen, and opens there with no signal", async ({
   };
   expect(manifest.display).toBe("standalone");
   expect(manifest.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
-  for (const icon of manifest.icons) expect((await page.request.get(icon.src)).ok()).toBe(true);
-  expect((await page.request.get((await page.locator('link[rel="apple-touch-icon"]').getAttribute("href")) ?? "")).ok()).toBe(true);
+  expect(manifest.icons.filter((i) => i.purpose === "maskable")).toHaveLength(1);
+  // Every icon is there, is a picture, and is the size it says.
+  const apple = (await page.locator('link[rel="apple-touch-icon"]').getAttribute("href")) ?? "";
+  for (const { src, sizes } of [...manifest.icons, { src: apple, sizes: "180x180" }]) {
+    const size = await page.evaluate(async (address) => {
+      const image = new Image();
+      image.src = address;
+      await image.decode();
+      return `${image.naturalWidth}x${image.naturalHeight}`;
+    }, src);
+    expect(size, src).toBe(sizes);
+  }
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "Family Fit");
 
   await page.evaluate(() => navigator.serviceWorker.ready);
+  // Chrome's own answer to "can this be installed?".
+  const chrome = await page.context().newCDPSession(page);
+  const { installabilityErrors } = (await chrome.send("Page.getInstallabilityErrors")) as { installabilityErrors: { errorId: string }[] };
+  expect(installabilityErrors.map((e) => e.errorId).filter((id) => id !== "in-incognito")).toEqual([]);
   await expect.poll(() => page.evaluate(() => caches.keys().then((k) => k.length))).toBeGreaterThan(0);
   await page.context().setOffline(true);
   await family.network("down");

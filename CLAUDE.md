@@ -31,6 +31,7 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging an act
   `session.ts`. `src/screens/`, `src/sheets/`, `src/ui/`, `src/styles/`.
 - `dev/local-convex.ts`: runs the real functions on this computer and speaks Convex's sync protocol, so the
   built app can be tested with no account. `/__test/…` sets its clock and network. Never deployed.
+- `dev/icons.ts`: draws the home-screen icons (Family of Peaks) into `public/`. A changed drawing needs new file names.
 - `scripts/release.ts`: one release, development or production (`--check` reads and changes nothing), with
   `settings.ts` (what is released, and its fingerprint), `look.ts` (opens the family link, records nothing) and
   `recovery-drill.ts` (development only). See `docs/deploy.md`. `setup:configure` matches people by their place
