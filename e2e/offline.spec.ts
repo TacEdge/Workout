@@ -74,3 +74,34 @@ test("a change made with no connection is refused in plain words and keeps what 
   await expect(device.toast).toContainText("Changes saved");
   expect((await family.snapshot()).activities[0]?.minutes).toBe(60);
 });
+
+test("a phone that is still getting its connection back takes a change, and does not call it offline", async ({ phone, family }) => {
+  await family.had(["Aroha"], "2027-01-05", { minutes: 30 });
+  await family.had(["Ben"], "2027-01-05", { type: "running" });
+  const device = await (await phone()).open("Aroha");
+  await device.go("Activity");
+  await expect(device.sessions()).toHaveCount(2);
+
+  // Opened again, as from a pocket: the records show at once, and the connection is a moment behind.
+  let ready = (): void => undefined;
+  const connection = new Promise<void>((resolve) => (ready = resolve));
+  await device.page.routeWebSocket(/\/sync$/, async (socket) => {
+    await connection;
+    socket.connectToServer();
+  });
+  await device.page.reload();
+  await device.sessions().filter({ hasText: "Running" }).getByRole("button", { name: "High five" }).click();
+  await device.sessions().getByRole("button", { name: /Walking/ }).click();
+  await device.sheet.getByRole("button", { name: "Delete" }).click();
+  await device.sheet.getByRole("group").getByRole("button", { name: "Delete" }).click();
+  await device.page.waitForTimeout(800);
+  expect((await family.snapshot()).activities, "nothing is claimed or done before there is a connection").toHaveLength(2);
+  await expect(device.sheet.getByRole("alert")).toHaveCount(0);
+  await expect(device.toast).toHaveCount(0);
+  ready();
+  await expect(device.sheet).toHaveCount(0);
+  await expect(device.sessions()).toHaveCount(1);
+  const { activities } = await family.snapshot();
+  expect(activities[0]?.type).toBe("running");
+  expect(activities[0]?.highFives).toEqual([family.id("Aroha")]);
+});

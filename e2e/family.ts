@@ -197,7 +197,8 @@ export const test = base.extend<Fixtures, { server: string }>({
       page.on("pageerror", (error) => problems.push(error.message));
       page.on("console", (message) => {
         // Dropped connections and refusals are part of some tests; the app shows them in its own words.
-        if (message.type() === "error" && !/WebSocket|ERR_|Failed to load resource|Uncaught ConvexError/.test(message.text())) problems.push(message.text());
+        // Safari says that it skips the setting that keeps Save above the keyboard on Android.
+        if (message.type() === "error" && !/WebSocket|ERR_|Failed to load resource|Uncaught ConvexError|"interactive-widget" not recognized/.test(message.text())) problems.push(message.text());
       });
       await page.clock.install({ time: new Date(family.now) });
       return new Phone(page);

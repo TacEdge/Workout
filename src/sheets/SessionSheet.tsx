@@ -104,7 +104,7 @@ export function SessionSheet({ id }: { id: string }) {
         ) : (
           <div className="detail-acts">
             {!activity.participantIds.includes(me.id) && (
-              <Button kind={mine ? "outline" : "lime"} aria-pressed={mine} onClick={() => highFive(activity.id, !mine)}>
+              <Button kind={mine ? "outline" : "lime"} aria-pressed={mine} onClick={() => void highFive(activity.id, !mine)}>
                 <Hand size={22} aria-hidden="true" /> {mine ? "High five given" : "High five"}
               </Button>
             )}

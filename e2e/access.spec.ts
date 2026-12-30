@@ -1,4 +1,4 @@
-import { CODE, PEOPLE, expect, test } from "./family";
+import { CODE, SAFARI, PEOPLE, expect, test } from "./family";
 
 test("the family link opens straight to six profiles, and the phone remembers the choice", async ({ phone }) => {
   const { page, nav } = await (await phone()).open();
@@ -87,7 +87,7 @@ test("signing a phone out, or changing the family code, closes the door", async 
 });
 
 test("the family link can be passed on from inside the app", async ({ phone }) => {
-  const { page, sheet, toast } = await (await phone({ permissions: ["clipboard-read", "clipboard-write"] })).open("Aroha");
+  const { page, sheet, toast } = await (await phone({ permissions: SAFARI ? ["clipboard-read"] : ["clipboard-read", "clipboard-write"] })).open("Aroha");
   await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined }));
   await page.getByRole("button", { name: /Switch profile/ }).click();
   await sheet.getByRole("button", { name: "Share the family link" }).click();

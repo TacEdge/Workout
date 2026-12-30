@@ -87,7 +87,7 @@ export function HighFive({ activity }: { activity: Activity }) {
           aria-pressed={mine}
           onClick={() => {
             if (!mine) setBurst((n) => n + 1);
-            highFive(activity.id, !mine);
+            void highFive(activity.id, !mine);
           }}
         >
           <span className="pill">

@@ -46,7 +46,7 @@ interface FamilyData {
   discard: (clientKey: string) => void;
   correct: (id: string, input: ActivityInput) => Promise<SaveResult>;
   remove: (id: string) => Promise<SaveResult>;
-  highFive: (id: string, on: boolean) => void;
+  highFive: (id: string, on: boolean) => Promise<void>;
   chooseProfile: (id: string) => Promise<SaveResult>;
   setGoal: (goal: Pick<Goal, "type" | "target"> | null) => Promise<SaveResult>;
 }
@@ -224,15 +224,22 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
   }, []);
 
   // --- Changes that need a connection ------------------------------------------------------------
+  /** A phone just opened, or just out of a pocket, connects a moment after it shows the records. That is not offline. */
+  const reached = useCallback(async (): Promise<boolean> => {
+    for (const until = Date.now() + PATIENCE_MS; !connectedNow.current && !offlineNow.current && Date.now() < until; ) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return connectedNow.current;
+  }, []);
   const change = useCallback(async (work: () => Promise<unknown>): Promise<SaveResult> => {
-    if (!connectedNow.current) return { state: "unsent" };
+    if (!(await reached())) return { state: "unsent" };
     try {
       await work();
       return { state: "saved" };
     } catch (error) {
       return { state: "refused", message: refusal(error).message };
     }
-  }, []);
+  }, [reached]);
 
   const correct = useCallback(
     (id: string, input: ActivityInput) =>
@@ -275,8 +282,8 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
   const highFiveRef = useRef(highFiveMutation);
   highFiveRef.current = highFiveMutation;
   const highFive = useCallback(
-    (id: string, on: boolean) => {
-      if (!connectedNow.current) {
+    async (id: string, on: boolean): Promise<void> => {
+      if (!(await reached())) {
         toast("problem", "No connection", "Try that again when you are back online.");
         return;
       }
@@ -284,7 +291,7 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
         toast("problem", "That did not send", refusal(error).message);
       });
     },
-    [token],
+    [token, reached],
   );
 
   // --- What the pages read -----------------------------------------------------------------------
