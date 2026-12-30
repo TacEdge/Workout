@@ -1,8 +1,9 @@
 # The family's real challenge. Never runs by itself: someone starts it by hand.
 #
 #   check the settings   reads the production settings and deployment, and changes nothing
-#   release              puts one approved commit, named in full, on the family's site; from main only
+#   release              puts one approved commit, named in full, on the family's site
 #
+# Both run from main only: no other branch gets as far as the production secrets.
 # Going back a version is the same: release the earlier commit.
 name: Deploy to production
 on:
@@ -25,8 +26,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  main-only:
+    if: github.repository == 'TacEdge/Workout'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: '[ "$REF" = "refs/heads/main" ] || { echo "Nothing was read or deployed: production is used from main only."; exit 1; }'
+        env:
+          REF: ${{ github.ref }}
+
   settings:
-    if: inputs.do != 'release' && github.repository == 'TacEdge/Workout'
+    needs: main-only
+    if: inputs.do != 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: tac-edge-workout-production
@@ -47,6 +58,7 @@ jobs:
           FAMILY_CODE: ${{ secrets.FAMILY_CODE }}
 
   approved:
+    needs: main-only
     if: inputs.do == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -57,12 +69,10 @@ jobs:
           persist-credentials: false
       - name: Check that this commit was named, and is on main
         run: |
-          [ "$REF" = "refs/heads/main" ] || { echo "Nothing was deployed: production is released from main only."; exit 1; }
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Nothing was deployed: name the approved commit, all 40 characters."; exit 1; }
           git merge-base --is-ancestor "$COMMIT" HEAD || { echo "Nothing was deployed: that commit is not on main."; exit 1; }
         env:
           COMMIT: ${{ inputs.commit }}
-          REF: ${{ github.ref }}
 
   check:
     needs: approved

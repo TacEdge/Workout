@@ -26,7 +26,8 @@ The two deployments have separate data. Each workflow maps its own secret to `CO
    - `FAMILY_CODE`: 16 letters and numbers chosen at random (12 at the least). It is the only key to the
      family's data, so never a word, a name or a date. The app ignores spaces and dashes. It must not be
      the development site's code, which is public.
-2. GitHub → Actions → **Deploy to production** → **Run workflow** → *check the settings*. This reads the
+2. GitHub → Actions → **Deploy to production** → **Run workflow** → branch `main` →
+   *check the settings*. This reads the
    settings and the deployment and changes nothing. It says what is missing, all at once, and prints a
    fingerprint of the names, their order, the dates and the code. The fingerprint gives none of them
    away, and changes if any of them does.
@@ -53,6 +54,10 @@ the app is put away and opened again.
 A changed home-screen icon reaches Android phones by itself, in a day or so. An iPhone keeps the icon it was
 given: to change it, remove Family Fit from the home screen and add it again from the family link. The person's
 records are not on the phone, so nothing is lost, but let anything marked "not saved yet" send first.
+
+Production is used from `main` only. The workflow refuses any other branch, and GitHub should too: Settings →
+Environments → tac-edge-workout-production → **Deployment branches and tags** → *Selected branches and tags* →
+add `main`. With that on, no other branch can read the production secrets, whatever its workflow says.
 
 For a second pair of eyes, turn on **Required reviewers** in the production environment's settings.
 
