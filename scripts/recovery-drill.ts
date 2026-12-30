@@ -25,7 +25,7 @@ const convex = (...args: string[]): string => {
 };
 
 convex("dev", "--once"); // fetches the server, starts it, and gives it the app's functions
-const url = /^CONVEX_URL=(http:\/\/127\.0\.0\.1:\d+)/m.exec(readFileSync(".env.local", "utf8"))?.[1] ?? stop("the server is not on this machine.");
+const url = /^\w*CONVEX_URL=(http:\/\/127\.0\.0\.1:\d+)/m.exec(readFileSync(".env.local", "utf8"))?.[1] ?? stop("the server is not on this machine.");
 const server = spawn(process.execPath, [TOOL, "dev"], { env, stdio: "ignore" });
 process.on("exit", () => server.kill());
 for (let tries = 0; !(await fetch(`${url}/version`).then((r) => r.ok, () => false)); tries++) {
