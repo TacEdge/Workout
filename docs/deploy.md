@@ -17,8 +17,11 @@ The two deployments have separate data. Each workflow maps its own secret to `CO
 
 ## Before the first production release
 
-1. Add two secrets to the **`tac-edge-workout-production`** environment
-   (GitHub → Settings → Environments → tac-edge-workout-production → Add environment secret):
+1. In the **`tac-edge-workout-production`** environment (GitHub → Settings → Environments →
+   tac-edge-workout-production → Environment secrets) there must be three secrets, under exactly these names:
+   - `CONVEX_PROD_DEPLOY_KEY`: a deploy key for the *production* deployment (it begins `prod:`), from the
+     Convex dashboard → the production deployment → Settings → Deploy Keys. Give it what the development key
+     has, and `deployment:backups:create`, so that each release can copy the data first.
    - `FAMILY_NAMES`: the names in the order they should appear, with commas between.
    - `FAMILY_CODE`: 16 letters and numbers chosen at random (12 at the least). It is the only key to the
      family's data, so never a word, a name or a date. The app ignores spaces and dashes. It must not be
@@ -74,12 +77,13 @@ internal: no phone or website can call them.
 |---|---|
 | A new version is worse | Run **Deploy to production** → *release* with the earlier commit. The records are not touched. |
 | An activity was deleted by mistake | Deleted activities are hidden, not erased. Convex dashboard → Data → `activities`, and clear its `deletedAt`. |
-| The records are damaged | Convex dashboard → Settings → Backup & Restore, and restore the latest copy. Or, with the production key set as `CONVEX_DEPLOY_KEY`: `npx convex import --replace backup.zip`. Anything recorded since the copy is lost, so make a fresh copy first. |
+| The records are damaged | Convex dashboard → Settings → Backup & Restore, and restore the latest copy. Anything recorded since it is lost, so make a fresh copy first. Then release again, so that the website's own files match. |
 
 There is no automatic daily copy on Convex's free plan. During a challenge, make one by hand every few days.
 
-Both ways back can be rehearsed on the development site: **Deploy to development** → **Run workflow**, with an
-earlier commit, or with *Rehearse restoring the data* ticked (`scripts/recovery-drill.ts`).
+Both ways back can be rehearsed without going near the family's site: **Deploy to development** → **Run
+workflow** with an earlier commit, and **Rehearse restoring the data**, which copies, damages and restores an
+invented family on a throwaway machine (`scripts/recovery-drill.ts`).
 
 ## Privacy
 

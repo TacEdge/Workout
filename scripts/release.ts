@@ -39,7 +39,13 @@ if (process.argv.includes("--check")) {
 // --- A copy first, kept inside Convex ----------------------------------------------------------------
 if (was) {
   const copy = attempt("export");
-  console.log(copy.ok ? "A copy of the data was made first. It is in the Convex dashboard." : `No copy could be made first; the release goes on, as it never changes a record.\n${copy.said}`);
+  console.log(
+    copy.ok
+      ? "A copy of the data was made first. It is in the Convex dashboard."
+      : /permission/i.test(copy.said)
+        ? "No copy was made first: this key may not make one (deployment:backups:create). The release goes on, as it never changes a record. To be sure, make a copy in the Convex dashboard before a release."
+        : `No copy could be made first; the release goes on, as it never changes a record.\n${copy.said}`,
+  );
 }
 
 // --- The app and its functions --------------------------------------------------------------------

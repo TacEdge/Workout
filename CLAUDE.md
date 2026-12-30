@@ -34,7 +34,7 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging an act
 - `dev/icons.ts`: draws the home-screen icons (Family of Peaks) into `public/`. A changed drawing needs new file names.
 - `scripts/release.ts`: one release, development or production (`--check` reads and changes nothing), with
   `settings.ts` (what is released, and its fingerprint), `look.ts` (opens the family link, records nothing) and
-  `recovery-drill.ts` (development only). See `docs/deploy.md`. `setup:configure` matches people by their place
+  `recovery-drill.ts` (needs no key; its own workflow). See `docs/deploy.md`. `setup:configure` matches people by their place
   in the list, so it refuses a new order.
 
 ## How it works, where it is not obvious

@@ -10,10 +10,6 @@ on:
       commit:
         description: An earlier commit to put back (all 40 characters), to rehearse going back a version
         required: false
-      drill:
-        description: Rehearse restoring the data from a copy, afterwards
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -51,11 +47,6 @@ jobs:
         run: node --import tsx scripts/release.ts development
         env:
           # Only the steps that name it can read the key.
-          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEV_DEPLOY_KEY }}
-      - name: Copy the data, damage it, and restore it
-        if: inputs.drill
-        run: node --import tsx scripts/recovery-drill.ts
-        env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEV_DEPLOY_KEY }}
       - run: npx playwright install --with-deps chromium
       - name: Try the live site with two phones
