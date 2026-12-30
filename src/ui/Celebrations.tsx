@@ -47,9 +47,12 @@ export function Celebrations() {
 
 function Celebration({ earned, onDone }: { earned: Earned[]; onDone: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
+    // The title is read out first; "Nice" is the next stop, and Enter or Escape closes it from anywhere.
+    title.current?.focus();
     return () => dialog?.close();
   }, []);
   const [first] = earned;
@@ -63,6 +66,9 @@ function Celebration({ earned, onDone }: { earned: Earned[]; onDone: () => void 
         event.preventDefault();
         onDone();
       }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target === title.current) onDone();
+      }}
     >
       <div className="celebration-badges" data-count={earned.length}>
         <Leaves />
@@ -73,15 +79,13 @@ function Celebration({ earned, onDone }: { earned: Earned[]; onDone: () => void 
         ))}
       </div>
       <p>{earned.every((e) => e.participantId === null) ? "The whole family" : "Well done"}</p>
-      <h2 id="celebration-title">
+      <h2 id="celebration-title" ref={title} tabIndex={-1}>
         {earned.map((e) => (
           <span key={e.key}>{ACHIEVEMENT_INFO[e.key].title}</span>
         ))}
       </h2>
       {earned.length === 1 && <p className="celebration-how">{ACHIEVEMENT_INFO[first.key].how}</p>}
-      <Button autoFocus onClick={onDone}>
-        Nice
-      </Button>
+      <Button onClick={onDone}>Nice</Button>
     </dialog>
   );
 }

@@ -7,6 +7,7 @@ export const KEYS = {
   outbox: "workout.outbox",
   draft: "workout.draft",
   seen: "workout.seen",
+  fives: "workout.fives",
 } as const;
 
 export const read = <T>(key: string): T | null => {

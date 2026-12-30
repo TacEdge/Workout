@@ -1,4 +1,4 @@
-import { expect, test } from "./family";
+import { PEOPLE, expect, test } from "./family";
 
 test("what one phone records shows on another without a refresh, and high fives come back", async ({ phone }) => {
   const aroha = await (await phone()).open("Aroha");
@@ -13,9 +13,15 @@ test("what one phone records shows on another without a refresh, and high fives 
   const give = max.page.getByRole("button", { name: /^High five/ });
   await give.click();
   await expect(give).toHaveAttribute("aria-pressed", "true");
-  await expect(aroha.page.getByLabel("1 high five")).toBeVisible();
+  // Aroha is told, sees who it was from, and has no button to cheer herself.
+  await expect(aroha.toast).toContainText("High five from Max");
+  await expect(aroha.toast).toContainText("Swimming, 30 min");
+  await expect(aroha.page.locator(".fives-from")).toContainText("1 high five");
+  await expect(aroha.page.locator(".fives-from")).toContainText("High five from Max");
+  await expect(aroha.page.getByRole("button", { name: /^High five/ })).toHaveCount(0);
   await give.click();
-  await expect(aroha.page.getByLabel("1 high five")).toHaveCount(0);
+  await expect(give).toHaveAttribute("aria-pressed", "false");
+  await expect(aroha.page.locator(".fives-from")).toHaveCount(0);
 
   await aroha.sessions().getByRole("button", { name: /Swimming/ }).click();
   await aroha.sheet.getByRole("button", { name: "Delete" }).click();
@@ -23,7 +29,7 @@ test("what one phone records shows on another without a refresh, and high fives 
   await expect(max.sessions()).toHaveCount(0);
 });
 
-test("a workout someone deletes while it is open elsewhere closes there too", async ({ phone, family }) => {
+test("an activity someone deletes while it is open elsewhere closes there too", async ({ phone, family }) => {
   await family.had(["Aroha", "Max"], "2027-01-05");
   const aroha = await (await phone()).open("Aroha");
   const max = await (await phone()).open("Max");
@@ -45,6 +51,9 @@ test("the feed can be narrowed to a person and a day", async ({ phone, family })
   await device.go("Activity");
   await expect(device.sessions()).toHaveCount(4);
   await expect(device.page.locator("main h2")).toHaveText(["Today", "Yesterday", "Sat 2 Jan"]);
+  // The filter names everyone, so nobody has to know the animals.
+  await expect(device.page.locator(".person-tabs label")).toHaveText(["All", ...PEOPLE]);
+  await expect(device.page.getByRole("radio", { name: "All" })).toBeChecked();
 
   await device.page.getByRole("radio", { name: "Aroha" }).click();
   await expect(device.sessions()).toHaveCount(2);
@@ -70,18 +79,21 @@ test("the family matrix is six by thirteen, tells three states apart, and opens 
   await expect(device.page.locator(".cell[data-state=future]")).toHaveCount(6 * 9);
   await expect(device.page.locator(".matrix tfoot tr").last().locator("td")).toHaveText(["", "0", "1", "0", ...Array<string>(9).fill("")]);
   await expect(device.page.getByLabel("Everyone, Saturday 2 January")).toBeVisible();
+  // Today's column is marked from the dates down through all six rows.
+  await expect(device.page.locator(".matrix thead th[data-today]")).toHaveCount(1);
+  await expect(device.page.locator(".matrix td[data-today] .cell")).toHaveCount(6);
 
-  await device.page.getByRole("button", { name: "Ben, Saturday 2 January: 2 workouts" }).click();
+  await device.page.getByRole("button", { name: "Ben, Saturday 2 January: 2 activities" }).click();
   await expect(device.sheet.locator(".session")).toHaveCount(2);
   await expect(device.sheet).toContainText("Running");
   await expect(device.sheet).toContainText("Beach");
   await device.page.goBack();
   await expect(device.sheet).toHaveCount(0);
 
-  await expect(device.figure("Workouts")).toHaveText("8");
+  await expect(device.figure("Activities")).toHaveText("8");
   await expect(device.figure("Active time")).toHaveText("7 h");
-  await expect(device.figure("Family workout")).toHaveText("1");
-  await expect(device.page.getByText("17 more workouts to 25")).toBeVisible();
+  await expect(device.figure("Shared activity")).toHaveText("1");
+  await expect(device.page.getByText("17 more activities to 25")).toBeVisible();
 });
 
 test("the spreadsheet has one row for each person in each session, and opens in Excel with its accents", async ({ phone, family }) => {
@@ -97,7 +109,7 @@ test("the spreadsheet has one row for each person in each session, and opens in 
   expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
   const lines = bytes.toString("utf8").slice(1).trim().split("\r\n");
   expect(lines).toHaveLength(4);
-  expect(lines[1]).toContain('Aroha,Walking,45,Easy,"Whakatāne, ""the long way""",Family,1,2,Aroha');
+  expect(lines[1]).toContain('Aroha,Walking,45,Easy,"Whakatāne, ""the long way""",Yes,1,2,Aroha');
   expect(lines[2]).toContain("Ben,Walking,45");
   expect(lines[3]).toContain("'=1+1");
 });

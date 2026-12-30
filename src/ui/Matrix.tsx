@@ -1,5 +1,6 @@
 import { Check, Flag } from "lucide-react";
 import { dayOfMonth, longDay, weekday } from "../../shared/dates";
+import { activities } from "../../shared/words";
 import { useMe } from "../data/family";
 import { openSheet } from "../lib/router";
 import { Avatar } from "./Avatar";
@@ -29,7 +30,7 @@ export function Matrix() {
             <tbody key={p.id}>
               <tr>
                 <th colSpan={progress.days.length} scope="rowgroup" className="matrix-name">
-                  <Avatar person={p} size={24} />
+                  <Avatar person={p} size={28} />
                   {p.name}
                 </th>
               </tr>
@@ -43,9 +44,9 @@ export function Matrix() {
                       </td>
                     );
                   }
-                  const said = sessions.length ? `${sessions.length} ${sessions.length === 1 ? "workout" : "workouts"}` : "nothing logged";
+                  const said = sessions.length ? activities(sessions.length) : "nothing logged";
                   return (
-                    <td key={d}>
+                    <td key={d} data-today={d === today || undefined}>
                       <button
                         type="button"
                         className="cell"
@@ -53,7 +54,7 @@ export function Matrix() {
                         aria-label={`${p.name}, ${longDay(d)}: ${said}`}
                         onClick={() => openSheet({ name: "day", personId: p.id, day: d })}
                       >
-                        {sessions.length > 0 && <Check size={14} strokeWidth={3.4} aria-hidden="true" />}
+                        {sessions.length > 0 && <Check size={15} strokeWidth={3.4} aria-hidden="true" />}
                       </button>
                     </td>
                   );
@@ -93,6 +94,12 @@ export function Matrix() {
             <i data-state="future" /> To come
           </span>
         )}
+        <span>
+          <i data-state="everyone">
+            <Flag size={10} aria-hidden="true" />
+          </i>{" "}
+          Everyone active
+        </span>
       </p>
     </div>
   );

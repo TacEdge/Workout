@@ -1,65 +1,47 @@
 import { Target } from "lucide-react";
 import { PERSONAL } from "../../shared/achievements";
-import { ACTIVITY_LABEL, type Participant } from "../../shared/model";
+import { ACTIVITY_LABEL, type Goal, type Participant } from "../../shared/model";
 import { duration, goalAmount, goalValue, newestFirst } from "../../shared/stats";
+import { activityLabel } from "../../shared/words";
 import { useMe } from "../data/family";
 import { go, openSheet, useView } from "../lib/router";
 import { ActivityIcon } from "../ui/ActivityIcon";
-import { Avatar } from "../ui/Avatar";
 import { Calendar } from "../ui/Calendar";
 import { PageHead } from "../ui/PageHead";
-import { BadgeGrid, Button, Figures, Section, SessionRow } from "../ui/parts";
+import { BadgeGrid, Figures, PersonTabs, Section, SessionRow } from "../ui/parts";
 
-const RADIUS = 52;
+const RADIUS = 20;
 const AROUND = 2 * Math.PI * RADIUS;
 
+/** "6 of 7 active days", "3 h 45 of 5 h" */
+const goalSoFar = (goal: Pick<Goal, "type">, value: number, target: number): string =>
+  goal.type === "minutes" ? `${duration(value)} of ${duration(target)}` : `${value} of ${goalAmount(goal, target)}`;
+
+/** A goal someone chose for themselves: there if they want it, and never the first thing on the page. */
 function GoalCard({ who, own }: { who: Participant; own: boolean }) {
   const { stats } = useMe();
   const person = stats.people.get(who.id);
-  if (!person) return null;
-  if (!who.goal) {
-    if (!own) return null;
-    return (
-      <div className="goal-none card">
-        <Target size={28} aria-hidden="true" />
-        <p>Want something to aim for?</p>
-        <Button kind="forest" onClick={() => openSheet({ name: "goal" })}>
-          Set a goal
-        </Button>
-      </div>
-    );
-  }
+  if (!person || !who.goal) return null;
   const value = goalValue(who.goal, person);
   const reached = value >= who.goal.target;
   const share = Math.min(1, value / who.goal.target);
-  const amount = who.goal.type === "minutes" ? duration(value) : String(value);
   return (
-    <div className="goal-card">
-      <svg viewBox="0 0 128 128" className="goal-ring" role="img" aria-label={`${goalAmount(who.goal, value)}, against a goal of ${goalAmount(who.goal, who.goal.target)}`}>
-        <circle className="goal-track" cx="64" cy="64" r={RADIUS} />
-        {share > 0 && (
-          <circle
-            className="goal-fill"
-            cx="64"
-            cy="64"
-            r={RADIUS}
-            strokeDasharray={`${share * AROUND} ${AROUND}`}
-            transform="rotate(-90 64 64)"
-          />
-        )}
-        <text x="64" y="66" textAnchor="middle" dominantBaseline="middle" data-long={amount.length > 4 || undefined}>
-          {amount}
-        </text>
+    <div className="goal-card card" data-reached={reached || undefined}>
+      <svg viewBox="0 0 56 56" className="goal-ring" role="img" aria-label={`${goalAmount(who.goal, value)}, against a goal of ${goalAmount(who.goal, who.goal.target)}`}>
+        <circle className="goal-ground" cx="28" cy="28" r="28" />
+        <circle className="goal-track" cx="28" cy="28" r={RADIUS} />
+        {share > 0 && <circle className="goal-fill" cx="28" cy="28" r={RADIUS} strokeDasharray={`${share * AROUND} ${AROUND}`} transform="rotate(-90 28 28)" />}
+        {reached && <path className="goal-tick" d="M19.5 28.5l6 6 11-12.5" />}
       </svg>
       <div className="goal-words">
-        <h2>{reached ? "Goal reached" : own ? "Your goal" : `${who.name}’s goal`}</h2>
-        <p>{goalAmount(who.goal, who.goal.target)}</p>
-        {own && (
-          <button type="button" className="goal-change" onClick={() => openSheet({ name: "goal" })}>
-            Change
-          </button>
-        )}
+        <h2>{reached ? "Goal reached" : own ? "My goal" : `${who.name}’s goal`}</h2>
+        <p>{reached ? goalAmount(who.goal, who.goal.target) : goalSoFar(who.goal, value, who.goal.target)}</p>
       </div>
+      {own && (
+        <button type="button" className="more" onClick={() => openSheet({ name: "goal" })}>
+          Change
+        </button>
+      )}
     </div>
   );
 }
@@ -76,32 +58,33 @@ export function Progress() {
 
   return (
     <>
-      <PageHead title={own ? "Your progress" : who.name} />
+      <PageHead title={own ? "My progress" : `${who.name}’s progress`} />
       <div className="page">
-        <fieldset className="filter-people">
-          <legend className="visually-hidden">Whose progress</legend>
-          {participants.map((p) => (
-            <label key={p.id} title={p.name}>
-              <input type="radio" name="person" checked={p.id === who.id} onChange={() => go("/progress", p.id === me.id ? null : p.id)} aria-label={p.name} />
-              <Avatar person={p} size={40} />
-            </label>
-          ))}
-        </fieldset>
+        <PersonTabs name="person" label="Whose progress" people={participants} value={who.id} onChange={(id) => go("/progress", id === me.id ? null : id)} />
 
-        <GoalCard who={who} own={own} />
-
-        <Figures
-          items={[
-            { value: theirs.workouts, label: theirs.workouts === 1 ? "Workout" : "Workouts" },
-            { value: theirs.activeDays, label: theirs.activeDays === 1 ? "Active day" : "Active days" },
-            { value: duration(theirs.minutes), label: "Active time" },
-          ]}
-        />
+        <div className="lead">
+          <Figures
+            items={[
+              { value: theirs.activeDays, label: theirs.activeDays === 1 ? "Active day" : "Active days" },
+              { value: theirs.workouts, label: activityLabel(theirs.workouts) },
+              { value: duration(theirs.minutes), label: "Active time" },
+            ]}
+          />
+          <GoalCard who={who} own={own} />
+        </div>
 
         <Section title="Calendar">
           <div className="card">
             <Calendar personId={who.id} />
           </div>
+          {own && !who.goal && (
+            <div className="offer card">
+              <button type="button" className="offer-act" onClick={() => openSheet({ name: "goal" })}>
+                <Target size={22} aria-hidden="true" />
+                <span>Set a goal, if you like</span>
+              </button>
+            </div>
+          )}
         </Section>
 
         {theirs.types.length > 0 && (
@@ -129,7 +112,7 @@ export function Progress() {
             </ul>
           ) : (
             <div className="blank">
-              <p>{progress.phase === "before" ? "This fills in once the challenge starts." : own ? "Your workouts will show here." : `${who.name}’s workouts will show here.`}</p>
+              <p>{progress.phase === "before" ? "This fills in once the challenge starts." : own ? "Your activities will show here." : `${who.name}’s activities will show here.`}</p>
             </div>
           )}
         </Section>

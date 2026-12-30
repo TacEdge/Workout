@@ -41,7 +41,7 @@ export function GoalSheet() {
 
   return (
     <Sheet
-      title="Your goal"
+      title="My goal"
       foot={
         <>
           {problem && (
@@ -66,7 +66,7 @@ export function GoalSheet() {
         value={type}
         options={[
           { value: "days", label: "Active days" },
-          { value: "workouts", label: "Workouts" },
+          { value: "workouts", label: "Activities" },
           { value: "minutes", label: "Active time" },
         ]}
         onChange={setType}
@@ -77,7 +77,7 @@ export function GoalSheet() {
         </button>
         <output aria-live="polite">
           <b>{type === "minutes" ? duration(target) : target}</b>
-          <span>{type === "days" ? `of ${progress.days.length} days` : type === "workouts" ? (target === 1 ? "workout" : "workouts") : "in all"}</span>
+          <span>{type === "days" ? `of ${progress.days.length} days` : type === "workouts" ? (target === 1 ? "activity" : "activities") : "in all"}</span>
         </output>
         <button type="button" onClick={() => step(1)} aria-label="More">
           <Plus size={28} aria-hidden="true" />

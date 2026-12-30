@@ -10,12 +10,18 @@ test("a goal is optional, can be any of three kinds, and fills from the record",
   await device.sheet.getByRole("button", { name: "Less" }).click();
   await device.save("Set goal");
   await expect(device.page.getByRole("img", { name: "2 active days, against a goal of 6 active days" })).toBeVisible();
+  // What has been done leads; the goal sits under it, in the person's own words.
+  await expect(device.page.getByRole("heading", { name: "My progress" })).toBeVisible();
+  await expect(device.page.locator(".goal-card")).toContainText("My goal");
+  await expect(device.page.locator(".goal-card")).toContainText("2 of 6 active days");
+  const y = async (selector: string): Promise<number> => (await device.page.locator(selector).first().boundingBox())?.y ?? 0;
+  expect(await y(".figures")).toBeLessThan(await y(".goal-card"));
 
   const change = device.page.getByRole("button", { name: "Change" });
   await change.click();
-  await device.pick("Workouts");
+  await device.pick("Activities");
   await device.save("Set goal");
-  await expect(device.page.getByRole("img", { name: /^3 workouts, against/ })).toBeVisible();
+  await expect(device.page.getByRole("img", { name: /^3 activities, against/ })).toBeVisible();
 
   await change.click();
   await device.pick("Active time");
@@ -26,6 +32,7 @@ test("a goal is optional, can be any of three kinds, and fills from the record",
   const other = await (await phone()).open("Ben");
   await other.go("Progress");
   await other.page.getByRole("radio", { name: "Tess" }).click();
+  await expect(other.page.getByRole("heading", { name: "Tess’s progress" })).toBeVisible();
   await expect(other.page.getByText("Tess’s goal")).toBeVisible();
   await expect(other.page.getByRole("button", { name: "Change" })).toHaveCount(0);
 
@@ -35,7 +42,7 @@ test("a goal is optional, can be any of three kinds, and fills from the record",
   await expect(other.page.getByText("Tess’s goal")).toHaveCount(0);
 });
 
-test("personal achievements unlock from the record, are celebrated once, and go if the workout goes", async ({ phone, family }) => {
+test("personal achievements unlock from the record, are celebrated once, and go if the activity goes", async ({ phone, family }) => {
   await family.had(["Max"], "2027-01-03", { type: "running" });
   await family.had(["Max"], "2027-01-04", { type: "cycling" });
   const device = await (await phone()).open("Max");
@@ -84,7 +91,7 @@ test("family milestones reach every phone", async ({ phone, family }) => {
     await device.cheered();
   }
   await poppy.go("Family");
-  await expect(poppy.page.getByText("25 more workouts to 50")).toBeVisible();
+  await expect(poppy.page.getByText("25 more activities to 50")).toBeVisible();
   await expect(poppy.page.locator(".badges li[data-earned] b")).toHaveText(["Family Time", "All In", "Stronger Together"]);
 });
 
@@ -92,14 +99,14 @@ test("the calendar opens a day, and adds to one that is empty", async ({ phone, 
   await family.had(["Tess"], "2027-01-04", { type: "hiking" });
   const device = await (await phone()).open("Tess");
   await device.go("Progress");
-  await device.page.getByRole("button", { name: "Monday 4 January: 1 workout" }).click();
+  await device.page.getByRole("button", { name: "Monday 4 January: 1 activity" }).click();
   await expect(device.sheet).toContainText("Hiking");
   await device.page.goBack();
   await device.page.getByRole("button", { name: "Sunday 3 January: nothing logged" }).click();
-  await device.sheet.getByRole("button", { name: "Add a workout" }).click();
+  await device.sheet.getByRole("button", { name: "Add an activity" }).click();
   await expect(device.sheet.getByLabel("Another day")).toHaveValue("2027-01-03");
   await device.pick("Walking");
   await device.pick("30 minutes");
   await device.save();
-  await expect(device.page.getByRole("button", { name: "Sunday 3 January: 1 workout" })).toBeVisible();
+  await expect(device.page.getByRole("button", { name: "Sunday 3 January: 1 activity" })).toBeVisible();
 });

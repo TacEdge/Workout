@@ -3,6 +3,7 @@ import { FAMILY, MILESTONES } from "../../shared/achievements";
 import { activityCsv } from "../../shared/csv";
 import type { Snapshot } from "../../shared/model";
 import { duration } from "../../shared/stats";
+import { SHARED_COUNTING, activities, activityLabel, sharedLabel } from "../../shared/words";
 import { useMe } from "../data/family";
 import { giveFile } from "../lib/platform";
 import { Matrix } from "../ui/Matrix";
@@ -16,15 +17,15 @@ export function Milestones({ workouts }: { workouts: number }) {
   const next = MILESTONES.find((m) => workouts < m);
   return (
     <div className="milestones card">
-      <p>{next ? `${next - workouts} more ${next - workouts === 1 ? "workout" : "workouts"} to ${next}` : `${last} workouts reached`}</p>
+      <p>{next ? `${activities(next - workouts).replace(" ", " more ")} to ${next}` : `${last} activities reached`}</p>
       <div
         className="milestone-track"
         role="progressbar"
-        aria-label="Family workouts"
+        aria-label="Family activities"
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={Math.min(workouts, last)}
-        aria-valuetext={`${workouts} workouts`}
+        aria-valuetext={activities(workouts)}
       >
         <span style={{ width: `${Math.min(100, (workouts / last) * 100)}%` }} />
         {MILESTONES.map((m) => (
@@ -42,7 +43,7 @@ export function SpreadsheetButton() {
   const save = async (): Promise<void> => {
     const snapshot: Snapshot = { challenge: family.challenge, meId: family.me.id, participants: family.participants, activities: family.activities };
     const file = new File([activityCsv(snapshot)], `family-fit-${family.challenge.startDate.slice(0, 4)}.csv`, { type: "text/csv" });
-    if ((await giveFile(file, "Family workouts")) === "downloaded") toast("plain", "Spreadsheet downloaded", file.name);
+    if ((await giveFile(file, "Family activities")) === "downloaded") toast("plain", "Spreadsheet downloaded", file.name);
   };
   return (
     <Button kind="outline" onClick={() => void save()}>
@@ -52,17 +53,18 @@ export function SpreadsheetButton() {
 }
 
 export function Family() {
-  const { stats, earned, activities } = useMe();
+  const { stats, earned, activities: recorded } = useMe();
   return (
     <>
       <PageHead title="Our family" />
       <div className="page">
         <Figures
           items={[
-            { value: stats.workouts, label: stats.workouts === 1 ? "Workout" : "Workouts" },
+            { value: stats.workouts, label: activityLabel(stats.workouts) },
             { value: duration(stats.minutes), label: "Active time" },
-            { value: stats.familySessions, label: stats.familySessions === 1 ? "Family workout" : "Family workouts" },
+            { value: stats.familySessions, label: sharedLabel(stats.familySessions) },
           ]}
+          note={SHARED_COUNTING}
         />
         <Milestones workouts={stats.workouts} />
         <Section title="Every day, together">
@@ -71,7 +73,7 @@ export function Family() {
         <Section title="Family achievements">
           <BadgeGrid all={FAMILY} earned={earned.filter((e) => e.participantId === null)} />
         </Section>
-        {activities.length > 0 && <SpreadsheetButton />}
+        {recorded.length > 0 && <SpreadsheetButton />}
       </div>
     </>
   );

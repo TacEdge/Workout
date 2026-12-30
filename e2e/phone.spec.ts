@@ -22,8 +22,8 @@ test("can be added to the home screen, and opens there with no signal", async ({
   await page.context().setOffline(true);
   await family.network("down");
   await page.goto("/progress");
-  await expect(page.getByRole("heading", { name: "Your progress" })).toBeVisible();
-  await expect(device.figure("Workout")).toHaveText("1");
+  await expect(page.getByRole("heading", { name: "My progress" })).toBeVisible();
+  await expect(device.figure("Activity")).toHaveText("1");
   await expect(device.strip).toContainText("No connection. Showing the last update.");
 });
 
@@ -62,9 +62,9 @@ const everyScreen = async (device: Phone, look: (name: string) => Promise<void>)
     await look(tab);
   }
   await device.startLog();
-  await device.pick("Family");
-  await device.pick("Custom");
-  await device.sheet.getByRole("button", { name: "Add effort or a note" }).click();
+  await device.pick("Together");
+  await device.pick("Other length");
+  await device.sheet.getByRole("button", { name: "Add effort" }).click();
   await look("Log");
   await device.page.goBack();
   await device.page.getByRole("button", { name: /Switch profile/ }).click();
@@ -96,7 +96,7 @@ for (const [width, height, what] of [
           if (r.width === 0) continue;
           const say = (e.getAttribute("aria-label") ?? target.textContent ?? "").trim().slice(0, 30);
           // Thirteen days, or six people, across the smallest phone cannot each be 44 wide.
-          const [w, h] = e.classList.contains("cell") ? [18, 38] : e.closest(".filter-people, .people, .today, .calendar") ? [35, 44] : [44, 44];
+          const [w, h] = e.classList.contains("cell") ? [18, 44] : e.closest(".person-tabs, .people, .today, .calendar") ? [35, 44] : [44, 44];
           if (r.width < w - 0.5 || r.height < h - 0.5) found.push(`"${say}" is ${Math.round(r.width)} by ${Math.round(r.height)}`);
           if (r.left < -0.5 || r.right > window.innerWidth + 0.5) found.push(`"${say}" runs off the side`);
         }
@@ -131,17 +131,43 @@ test("the front door passes the accessibility checks", async ({ phone }) => {
   }
 });
 
-test("works from a keyboard: a workout can be logged without touching the screen", async ({ phone, family }) => {
+test("works from a keyboard: an activity can be logged without touching the screen", async ({ phone, family }) => {
   const device = await (await phone({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false })).open("Tess");
   const { page } = device;
-  await device.nav.getByRole("button", { name: "Log workout" }).focus();
+  await device.nav.getByRole("button", { name: "Log activity" }).focus();
   await page.keyboard.press("Enter");
   await device.sheet.getByRole("radio", { name: "Walking" }).focus();
   await page.keyboard.press("Space");
   await device.sheet.getByRole("radio", { name: "15 minutes" }).focus();
   await page.keyboard.press("ArrowRight");
-  await device.sheet.getByRole("button", { name: "Save workout" }).focus();
+  await device.sheet.getByRole("button", { name: "Save activity" }).focus();
   await page.keyboard.press("Enter");
   await expect(device.toast).toContainText("Saved");
   expect((await family.snapshot()).activities[0]).toMatchObject({ type: "walking", minutes: 30 });
 });
+
+for (const [width, height, what] of [
+  [375, 667, "a small iPhone"],
+  [375, 548, "a small iPhone with the browser's bars showing"],
+] as const) {
+  test(`on ${what}, Home shows the day, who is active and the Log button before any scrolling`, async ({ phone, family }) => {
+    await family.had(["Ben"], "2027-01-05", { type: "running" });
+    const device = await (await phone({ viewport: { width, height } })).open("Tess");
+    const page = device.page;
+    const nav = (await device.nav.boundingBox())?.y ?? 0;
+    const parts = [page.getByRole("heading", { name: /^Day 4/ }), page.locator(".ridge"), page.getByRole("heading", { name: "1 of 6 active today" }), page.locator(".hero .today"), page.locator(".hero-act")];
+    let last = 0;
+    for (const part of parts) {
+      const box = await part.boundingBox();
+      expect(box, await part.evaluate((e) => e.className || e.tagName)).not.toBeNull();
+      if (!box) continue;
+      // In the order it matters, and all of it above the navigation bar.
+      expect(box.y).toBeGreaterThanOrEqual(last);
+      expect(box.y + box.height).toBeLessThanOrEqual(nav);
+      last = box.y;
+    }
+    // Names under the faces, so nobody has to know the animals.
+    await expect(page.locator(".hero .today li")).toHaveText([...PEOPLE].map((name) => new RegExp(`^${name}(Active today)?$`)));
+    await expect(page.locator(".hero .today li[data-done]")).toHaveText("BenActive today");
+  });
+}

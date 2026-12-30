@@ -14,7 +14,7 @@ test("the family link opens straight to six profiles, and the phone remembers th
   await expect(nav).toBeVisible();
 });
 
-test("each of the six can use the app and record a workout", async ({ phone, family }) => {
+test("each of the six can use the app and record an activity", async ({ phone, family }) => {
   const device = await (await phone()).open("Aroha");
   for (const name of PEOPLE) {
     if (name !== "Aroha") {

@@ -72,7 +72,7 @@ export function ProfileSheet() {
         <li>
           <button type="button" onClick={() => openSheet({ name: "goal" })}>
             <Target size={22} aria-hidden="true" />
-            <span>{me.goal ? "Change your goal" : "Set a goal"}</span>
+            <span>{me.goal ? "Change my goal" : "Set a goal"}</span>
             {me.goal && <small>{goalAmount(me.goal, me.goal.target)}</small>}
           </button>
         </li>
@@ -101,7 +101,7 @@ export function ProfileSheet() {
         <div className="confirm" role="group" aria-label="Sign this phone out?">
           <p>
             {waiting.length > 0
-              ? `${waiting.length === 1 ? "One workout" : `${waiting.length} workouts`} on this phone would be lost. Everything already saved stays.`
+              ? `${waiting.length === 1 ? "One activity" : `${waiting.length} activities`} on this phone would be lost. Everything already saved stays.`
               : "Everything saved stays. You will need the family link to come back."}
           </p>
           <div className="button-pair">

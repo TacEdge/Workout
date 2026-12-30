@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { earnedAchievements, type AchievementKey } from "../shared/achievements";
 import { activityCsv } from "../shared/csv";
 import { dayIn, dayRange, daysBetween, isDay, longDay, rangeLabel, relativeDay, startOfDay } from "../shared/dates";
-import { inputProblem, mayCorrect, tidyCode, type Activity, type Challenge, type Participant } from "../shared/model";
+import { ACTIVITY_TYPES, MAX_NOTE, NOTE_EXAMPLE, QUICK_MINUTES, inputProblem, mayCorrect, tidyCode, tidyNote, type Activity, type Challenge, type Participant } from "../shared/model";
+import { activities, activityLabel, sharedLabel } from "../shared/words";
 import { challengeProgress, duration, familyStats, likelyDuplicate, nameList, newestFirst } from "../shared/stats";
 import { nz } from "./helpers";
 
@@ -193,6 +194,12 @@ describe("spreadsheet", () => {
   };
   const csv = activityCsv(snapshot);
 
+  it("keeps a description of several lines in one cell", () => {
+    const rows = activityCsv({ ...snapshot, activities: [act(day(2), ["a"], { note: "3 × 10 press-ups\n3 × 10 lunges" })] });
+    expect(rows).toContain('"3 × 10 press-ups\n3 × 10 lunges"');
+    expect(rows.trim().split("\r\n")).toHaveLength(2);
+  });
+
   it("opens in Excel: UTF-8 mark, CRLF, quoted text, no formulas", () => {
     expect(csv.startsWith("\uFEFFDate,Day,Participant,")).toBe(true);
     expect(csv.split("\r\n")).toHaveLength(5);
@@ -202,11 +209,47 @@ describe("spreadsheet", () => {
 
   it("has a row for each person, in day order, that sums to the app's totals", () => {
     const rows = csv.trim().split("\r\n").slice(1);
-    expect(rows[0]).toBe("2027-01-02,Saturday,C,Walking,30,,'=HYPERLINK(1),Individual,1,1,C,2027-01-02 18:05");
+    expect(rows[0]).toBe("2027-01-02,Saturday,C,Walking,30,,'=HYPERLINK(1),No,1,1,C,2027-01-02 18:05");
+    expect(rows[1]?.split(",").slice(-5, -4)).toEqual(["Yes"]);
     expect(rows[1]?.startsWith("2027-01-03,Sunday,A,Strength training,45,Hard,")).toBe(true);
     expect(rows[2]?.startsWith("2027-01-03,Sunday,B,Strength training,45,Hard,")).toBe(true);
     const stats = familyStats(people, snapshot.activities);
     expect(rows).toHaveLength(stats.workouts);
     expect(rows.reduce((n, r) => n + Number(r.split(",")[4]), 0)).toBe(stats.minutes);
+  });
+});
+
+describe("what people read", () => {
+  it("counts activities in everyday words", () => {
+    expect([activities(0), activities(1), activities(2)]).toEqual(["0 activities", "1 activity", "2 activities"]);
+    expect([activityLabel(1), activityLabel(4)]).toEqual(["Activity", "Activities"]);
+    expect([sharedLabel(1), sharedLabel(3)]).toEqual(["Shared activity", "Shared activities"]);
+  });
+
+  it("offers short times as well as long ones", () => {
+    expect([...QUICK_MINUTES]).toEqual([5, 10, 15, 30, 45, 60, 90]);
+  });
+});
+
+describe("what did you do", () => {
+  it("keeps the words and their lines, and drops what is only space", () => {
+    expect(tidyNote("  3 × 10 press-ups  \r\n3 × 10 lunges\n\n\n\nPlank 45 s \n")).toBe("3 × 10 press-ups\n3 × 10 lunges\n\nPlank 45 s");
+    expect(tidyNote("   \n  ")).toBeNull();
+    expect(tidyNote(null)).toBeNull();
+  });
+
+  it("is optional, and has room for a set of exercises but not an essay", () => {
+    const ok = { date: day(2), type: "strength" as const, minutes: 30, mode: "individual" as const, participantIds: ["a"], effort: null, note: null };
+    expect(inputProblem(ok, challenge, day(5))).toBeNull();
+    expect(inputProblem({ ...ok, note: "x".repeat(MAX_NOTE) }, challenge, day(5))).toBeNull();
+    expect(inputProblem({ ...ok, note: "x".repeat(MAX_NOTE + 1) }, challenge, day(5))).toMatch(/280 characters/);
+  });
+
+  it("has an example for every activity, short enough to show on one line of a phone", () => {
+    for (const type of ACTIVITY_TYPES) {
+      expect(NOTE_EXAMPLE[type], type).toMatch(/^e\.g\. \S/);
+      expect(NOTE_EXAMPLE[type].length, type).toBeLessThanOrEqual(37);
+    }
+    expect(NOTE_EXAMPLE.strength).toBe("e.g. 3 × 10 press-ups, 3 × 10 lunges");
   });
 });

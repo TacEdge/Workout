@@ -1,5 +1,6 @@
 import { dayRange, daysBetween } from "./dates";
 import type { Activity, ActivityType, Challenge, Goal, Participant } from "./model";
+import { activities } from "./words";
 
 /**
  * Every figure in the app comes from here, worked out from the recorded sessions each time. Nothing
@@ -8,6 +9,8 @@ import type { Activity, ActivityType, Challenge, Goal, Participant } from "./mod
  *   session  one recorded entry, however many people were in it
  *   workout  one person in one session: a walk for four is one session and four workouts
  *   minutes  always each person's own: a 45 minute walk for four is 180 minutes
+ *
+ * People see a workout as "an activity" and a family session as "a shared activity" (words.ts).
  */
 
 export type Phase = "before" | "active" | "complete";
@@ -141,7 +144,7 @@ export const duration = (minutes: number): string => {
 
 export const goalAmount = (goal: Pick<Goal, "type">, amount: number): string => {
   if (goal.type === "days") return `${amount} active ${amount === 1 ? "day" : "days"}`;
-  if (goal.type === "workouts") return `${amount} ${amount === 1 ? "workout" : "workouts"}`;
+  if (goal.type === "workouts") return activities(amount);
   return duration(amount);
 };
 

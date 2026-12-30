@@ -54,7 +54,7 @@ export class Backend {
     return id;
   }
 
-  /** A workout recorded earlier, on some other phone. */
+  /** An activity recorded earlier, on some other phone. */
   async had(who: Name[], date: string, more: Partial<ActivityInput> = {}): Promise<void> {
     await this.run("mutation", "activities:add", {
       token: this.token,
@@ -105,16 +105,17 @@ export class Phone {
   }
 
   go = (tab: "Home" | "Activity" | "Progress" | "Family"): Promise<void> => this.nav.getByRole("button", { name: tab, exact: true }).click();
-  startLog = (): Promise<void> => this.nav.getByRole("button", { name: "Log workout" }).click();
+  startLog = (): Promise<void> => this.nav.getByRole("button", { name: "Log activity" }).click();
   /** Radios and boxes are laid over their tiles, so the tile is what a finger lands on. */
   pick = (name: string | RegExp): Promise<void> => this.sheet.getByRole("radio", { name, exact: true }).click();
   who = (name: Name): Promise<void> => this.sheet.getByRole("checkbox", { name, exact: true }).click();
-  save = (name = "Save workout"): Promise<void> => this.sheet.getByRole("button", { name }).click();
+  /** The button says who it saves for: "Save activity", "Save for Poppy", "Save for 4 people", "Save for everyone". */
+  save = (name: string | RegExp = /^Save (activity|for )/): Promise<void> => this.sheet.getByRole("button", { name }).click();
 
   async log(type: string, minutes: number, { family = [] as Name[] } = {}): Promise<void> {
     await this.startLog();
     if (family.length > 0) {
-      await this.pick("Family");
+      await this.pick("Together");
       for (const name of family) await this.who(name);
     }
     await this.pick(type);
@@ -127,7 +128,7 @@ export class Phone {
     await expect(this.celebration).toHaveCount(0);
   }
 
-  /** The number above a label: "Workouts", "Active days" and so on. */
+  /** The number above a label: "Activities", "Active days" and so on. */
   figure = (label: string): Locator => this.page.locator(".figures > div").filter({ has: this.page.getByText(label, { exact: true }) }).locator("dd");
   sessions = (): Locator => this.page.locator("main .session");
 }

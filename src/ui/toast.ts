@@ -2,7 +2,8 @@ import { useSyncExternalStore } from "react";
 
 export interface Toast {
   id: number;
-  tone: "saved" | "plain" | "problem";
+  /** "five" is a high five arriving from someone else. */
+  tone: "saved" | "plain" | "problem" | "five";
   title: string;
   detail?: string;
 }

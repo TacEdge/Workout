@@ -61,8 +61,8 @@ export function SessionSheet({ id }: { id: string }) {
         <dl className="detail-facts">
           {activity.mode === "family" && (
             <div>
-              <dt>Kind</dt>
-              <dd>Family workout</dd>
+              <dt>Done</dt>
+              <dd>Together</dd>
             </div>
           )}
           {activity.effort && (
@@ -90,8 +90,8 @@ export function SessionSheet({ id }: { id: string }) {
           </p>
         )}
         {asking ? (
-          <div className="confirm" role="group" aria-label="Delete this workout?">
-            <p>{people.length > 1 ? `Delete this for all ${people.length} people?` : "Delete this workout?"}</p>
+          <div className="confirm" role="group" aria-label="Delete this activity?">
+            <p>{people.length > 1 ? `Delete this for all ${people.length} people?` : "Delete this activity?"}</p>
             <div className="button-pair">
               <Button kind="outline" onClick={() => setAsking(false)} disabled={deleting}>
                 Keep it

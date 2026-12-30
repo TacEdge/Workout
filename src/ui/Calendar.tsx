@@ -1,4 +1,5 @@
 import { dayOfMonth, longDay, weekdayIndex } from "../../shared/dates";
+import { activities } from "../../shared/words";
 import { useMe } from "../data/family";
 import { openSheet } from "../lib/router";
 
@@ -34,7 +35,7 @@ export function Calendar({ personId }: { personId: string }) {
             style={place}
             data-state={count ? "active" : "quiet"}
             data-today={d === today || undefined}
-            aria-label={`${longDay(d)}: ${count ? `${count} ${count === 1 ? "workout" : "workouts"}` : "nothing logged"}`}
+            aria-label={`${longDay(d)}: ${count ? activities(count) : "nothing logged"}`}
             onClick={() => openSheet({ name: "day", personId, day: d })}
           >
             {dayOfMonth(d)}

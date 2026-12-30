@@ -2,15 +2,15 @@ import { dayOfMonth, longDay } from "../../shared/dates";
 import type { FamilyStats } from "../../shared/stats";
 
 /**
- * The family's mountain. Each day is a peak, as high as the workouts recorded that day; a flag flies
+ * The family's mountain. Each day is a peak, as high as the activities recorded that day; a flag flies
  * from any day everyone was active. Days still to come are an outline, waiting to be climbed. One measure, one hue: the
- * darker side of a peak is only its shade.
+ * darker side of a peak is only its shade. A short key says so in words, once there is something to read.
  */
 
 const WIDTH = 390;
-const FLOOR = 128;
-const TALLEST = 100;
-const TO_COME = 22;
+const FLOOR = 82;
+const TALLEST = 62;
+const TO_COME = 16;
 const EDGE = 18;
 
 export interface RidgePeak {
@@ -57,15 +57,17 @@ interface RidgeProps {
   stats: FamilyStats;
   people: number;
   today: string;
+  /** Shows the key: what a peak is, and what a flag is. */
+  explained?: boolean;
 }
 
-export function Ridge({ days, stats, people, today }: RidgeProps) {
+export function Ridge({ days, stats, people, today, explained = false }: RidgeProps) {
   const peaks = ridgePeaks(days, stats, people);
   const slot = (WIDTH - EDGE * 2) / days.length;
   // The tallest stand at the back, so a small day is never hidden behind a big one.
   const order = [...peaks].sort((a, b) => b.height - a.height);
   // Before anything is recorded there is no range to leave room for.
-  const top = days[0] !== undefined && today < days[0] ? 84 : 0;
+  const top = days[0] !== undefined && today < days[0] ? FLOOR - TO_COME - 12 : 0;
   const spoken = peaks
     .filter((p) => p.day <= today)
     .map((p) => `${longDay(p.day)}: ${p.workouts}`)
@@ -73,7 +75,7 @@ export function Ridge({ days, stats, people, today }: RidgeProps) {
 
   return (
     <div className="ridge">
-      <svg viewBox={`0 ${top} ${WIDTH} ${FLOOR + 26 - top}`} role="img" aria-label={`Family workouts each day. ${spoken || "The challenge has not started."}`}>
+      <svg viewBox={`0 ${top} ${WIDTH} ${FLOOR + 30 - top}`} role="img" aria-label={`Family activities each day. ${spoken || "The challenge has not started."}`}>
         {peaks.map((p) => {
           if (p.day <= today) return null;
           const half = slot * 0.62;
@@ -85,7 +87,7 @@ export function Ridge({ days, stats, people, today }: RidgeProps) {
           if (p.height === 0) return null;
           const { lit, shade } = peakFaces(p.x, p.height, slot * 0.92, FLOOR);
           return (
-            <g key={p.day} className="ridge-peak">
+            <g key={`${p.day}:${p.workouts}`} className="ridge-peak">
               <polygon className="ridge-lit" points={lit} />
               <polygon className="ridge-shade" points={shade} />
             </g>
@@ -96,13 +98,30 @@ export function Ridge({ days, stats, people, today }: RidgeProps) {
             <path key={p.day} className="ridge-flag" d={`M${p.x} ${FLOOR - p.height + 1}v-15l9 3.6-9 3.6`} />
           ) : null,
         )}
+        {peaks.map((p) => (p.day === today ? <rect key={p.day} className="ridge-today" x={p.x - 12} y={FLOOR + 7} width="24" height="20" rx="10" /> : null))}
         {peaks.map((p) => (
-          <text key={p.day} className="ridge-day" data-today={p.day === today || undefined} data-future={p.day > today || undefined} x={p.x} y={FLOOR + 17} textAnchor="middle">
+          <text key={p.day} className="ridge-day" data-today={p.day === today || undefined} data-future={p.day > today || undefined} x={p.x} y={FLOOR + 22} textAnchor="middle">
             {dayOfMonth(p.day)}
           </text>
         ))}
-        {peaks.map((p) => (p.day === today ? <circle key={p.day} className="ridge-today" cx={p.x} cy={FLOOR + 23} r="2" /> : null))}
       </svg>
+      {explained && (
+        <p className="ridge-key" aria-hidden="true">
+          <span>
+            <svg viewBox="0 0 16 12" width="16" height="12">
+              <path className="ridge-lit" d="M0 12L7 0l2.4 4.2-1.2 2.6L11 12z" />
+              <path className="ridge-shade" d="M7 0l9 12h-5L8.2 6.8l1.2-2.6z" />
+            </svg>
+            Activities each day
+          </span>
+          <span>
+            <svg viewBox="0 0 12 14" width="12" height="14">
+              <path className="ridge-flag" d="M2 14V1.5l8 3.2-8 3.2" />
+            </svg>
+            Everyone active
+          </span>
+        </p>
+      )}
     </div>
   );
 }

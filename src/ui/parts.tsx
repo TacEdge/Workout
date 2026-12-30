@@ -1,5 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Hand } from "lucide-react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Hand, Users } from "lucide-react";
 import { ACHIEVEMENT_INFO, type AchievementInfo, type Earned } from "../../shared/achievements";
 import { relativeDay } from "../../shared/dates";
 import { ACTIVITY_LABEL, EFFORT_LABEL, type Activity, type Participant } from "../../shared/model";
@@ -9,6 +9,7 @@ import { openSheet } from "../lib/router";
 import { ActivityIcon } from "./ActivityIcon";
 import { Avatar, AvatarStack } from "./Avatar";
 import { Badge } from "./Badge";
+import { Leaves } from "./Leaves";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "lime" | "forest" | "outline" | "text" | "danger" };
 
@@ -28,16 +29,19 @@ export function Section({ title, aside, children }: { title: string; aside?: Rea
   );
 }
 
-export function Figures({ items }: { items: { value: string | number; label: string }[] }) {
+export function Figures({ items, note }: { items: { value: string | number; label: string }[]; note?: string }) {
   return (
-    <dl className="figures">
-      {items.map((i) => (
-        <div key={i.label}>
-          <dt>{i.label}</dt>
-          <dd>{i.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="figures-card">
+      <dl className="figures" data-count={items.length}>
+        {items.map((i) => (
+          <div key={i.label}>
+            <dt>{i.label}</dt>
+            <dd>{i.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {note && <p className="figures-note">{note}</p>}
+    </div>
   );
 }
 
@@ -62,44 +66,63 @@ export function Choice<T extends string>({ name, label, value, options, onChange
   );
 }
 
+/**
+ * A high five, said in words. The button is for someone else's activity; your own shows who cheered.
+ * Whoever has given one is pictured beside it, so yours is seen to land.
+ */
 export function HighFive({ activity }: { activity: Activity }) {
-  const { me, highFive } = useMe();
-  const count = activity.highFives.length;
+  const { me, participants, highFive } = useMe();
+  const [burst, setBurst] = useState(0);
+  const givers = participants.filter((p) => activity.highFives.includes(p.id));
   const mine = activity.highFives.includes(me.id);
-  if (activity.participantIds.includes(me.id)) {
-    if (count === 0) return null;
-    return (
-      <span className="high-five" data-own aria-label={`${count} high ${count === 1 ? "five" : "fives"}`}>
-        <Hand size={20} aria-hidden="true" />
-        <b>{count}</b>
-      </span>
-    );
-  }
+  const own = activity.participantIds.includes(me.id);
+  if (own && givers.length === 0) return null;
+  const from = nameList(givers.map((p) => (p.id === me.id ? "you" : p.name)), Infinity);
   return (
-    <button
-      type="button"
-      className="high-five"
-      aria-pressed={mine}
-      aria-label={`High five${count ? `, ${count} so far` : ""}`}
-      onClick={() => highFive(activity.id, !mine)}
-    >
-      <Hand size={20} aria-hidden="true" />
-      {count > 0 && <b>{count}</b>}
-    </button>
+    <div className="fives">
+      {!own && (
+        <button
+          type="button"
+          className="high-five"
+          aria-pressed={mine}
+          onClick={() => {
+            if (!mine) setBurst((n) => n + 1);
+            highFive(activity.id, !mine);
+          }}
+        >
+          <span className="pill">
+            {mine && burst > 0 && <Leaves key={burst} count={10} small />}
+            <Hand size={18} aria-hidden="true" />
+            High five
+          </span>
+        </button>
+      )}
+      {givers.length > 0 && (
+        <span className="fives-from">
+          {own && <Hand size={18} aria-hidden="true" />}
+          <AvatarStack people={givers} size={24} />
+          <span className="visually-hidden">
+            High {givers.length === 1 ? "five" : "fives"} from {from}
+          </span>
+          {own && <span aria-hidden="true">{givers.length === 1 ? "1 high five" : `${givers.length} high fives`}</span>}
+        </span>
+      )}
+    </div>
   );
 }
 
-/** One recorded session, wherever it is listed. */
+/** One recorded session, wherever it is listed: who, what and how long, each in its own place. */
 export function SessionRow({ activity, showDay = false, showPeople = true }: { activity: Activity; showDay?: boolean; showPeople?: boolean }) {
   const { participants, person, today } = useMe();
   const people = participants.filter((p) => activity.participantIds.includes(p.id));
   const facts = [
-    showDay ? relativeDay(activity.date, today) : null,
     activity.effort ? EFFORT_LABEL[activity.effort] : null,
+    showDay ? relativeDay(activity.date, today) : null,
   ].filter(Boolean);
   const first = person(activity.participantIds[0] ?? "");
+  const together = activity.mode === "family";
   return (
-    <li className="session" data-family={activity.mode === "family" || undefined}>
+    <li className="session" data-family={together || undefined}>
       <button type="button" className="session-main" onClick={() => openSheet({ name: "session", id: activity.id })}>
         <span className="session-icon">
           <ActivityIcon type={activity.type} />
@@ -107,22 +130,22 @@ export function SessionRow({ activity, showDay = false, showPeople = true }: { a
         <span className="session-text">
           {showPeople && (
             <span className="session-who">
-              {people.length === 1 && first ? <Avatar person={first} size={22} /> : <AvatarStack people={people} size={22} />}
-              <span>{nameList(people.map((p) => p.name), participants.length)}</span>
+              {people.length === 1 && first ? <Avatar person={first} size={24} /> : <AvatarStack people={people} size={24} />}
+              <b>{nameList(people.map((p) => p.name), participants.length)}</b>
             </span>
           )}
           <span className="session-what">
-            {ACTIVITY_LABEL[activity.type]} <b>{duration(activity.minutes)}</b>
+            <span>{ACTIVITY_LABEL[activity.type]}</span> <b>{duration(activity.minutes)}</b>
           </span>
-          {(facts.length > 0 || activity.mode === "family") && (
+          {activity.note && <span className="session-note">{activity.note}</span>}
+          {(facts.length > 0 || together) && (
             <span className="session-facts">
-              {activity.mode === "family" && <em>Family workout</em>}
+              {together && <em>Together</em>}
               {facts.map((f) => (
                 <span key={f}>{f}</span>
               ))}
             </span>
           )}
-          {activity.note && <span className="session-note">{activity.note}</span>}
         </span>
       </button>
       <HighFive activity={activity} />
@@ -192,6 +215,39 @@ export function PeoplePicker({ people, chosen, several, onToggle, label }: {
             onChange={() => onToggle(p.id)}
           />
           <Avatar person={p} size={46} done={chosen.includes(p.id)} />
+          <span>{p.name}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+/** Choose a person by face and by name: the feed's filter, and whose progress is showing. */
+export function PersonTabs({ name, label, people, value, onChange, all = false }: {
+  name: string;
+  label: string;
+  people: Participant[];
+  value: string | null;
+  onChange: (id: string | null) => void;
+  /** Offers "All" first. */
+  all?: boolean;
+}) {
+  return (
+    <fieldset className="person-tabs" data-all={all || undefined}>
+      <legend className="visually-hidden">{label}</legend>
+      {all && (
+        <label>
+          <input type="radio" name={name} checked={value === null} onChange={() => onChange(null)} />
+          <i aria-hidden="true">
+            <Users size={22} />
+          </i>
+          <span>All</span>
+        </label>
+      )}
+      {people.map((p) => (
+        <label key={p.id}>
+          <input type="radio" name={name} checked={value === p.id} onChange={() => onChange(p.id)} />
+          <Avatar person={p} size={40} />
           <span>{p.name}</span>
         </label>
       ))}

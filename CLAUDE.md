@@ -1,7 +1,7 @@
 # TAC-EDGE Family Fit: guide for whoever changes the code
 
 A private app for one family's fitness challenge. Judge every change on Clarity, Simplicity, Speed,
-Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging a workout stays under 15 seconds.
+Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging an activity stays under 15 seconds, with no typing needed.
 
 ## Hard rules
 
@@ -16,7 +16,10 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging a work
 
 6. **The name people see is in `shared/product.ts`** (and `index.html`, which a test keeps in step): TAC-EDGE
    Family Fit, "Every move counts." Technical names (this repository, `tac-edge-workout`, the secrets,
-   storage keys) stay as they are. "Log workout" is the action, not the product, and stays.
+   storage keys) stay as they are.
+7. **People read everyday words: "activity", never "workout".** "Just me" / "Just Poppy" / "Together",
+   "Shared activities", "My progress". The counted words are in `shared/words.ts`. Names in the code and
+   the database (`workouts`, `familySessions`, mode `"family"`, goal type `"workouts"`) are not renamed.
 
 ## Where things are
 
@@ -39,6 +42,13 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging a work
 - **New workouts go through the outbox**: kept on the phone first, sent when connected, removed when the
   server confirms. Each has a `clientKey`, so sending twice records once. Edits, deletes and high fives need a
   connection and say so.
+- **"What did you do?" is the `note`**: free text, optional, up to 280 characters, lines kept
+  (`tidyNote`, `NOTE_EXAMPLE` in `shared/model.ts`). It is a journal line, never a structure: no exercise
+  lists, sets or weights as fields. Effort stays behind "Add effort".
+- **Whoever logs for someone else is told so three times**: the choice reads "Just Poppy", the button
+  "Save for Poppy", the confirmation "Saved for Poppy" (`savedWords` in `src/data/family.tsx`).
+- **A high five is told to whoever it was for** (`src/ui/HighFiveNews.tsx`), once per phone, and never
+  replays the past on a new phone.
 - **Deletes are marks** (`deletedAt`), so a late retry cannot bring a workout back.
 - **iPhone home-screen apps have their own storage.** In an iPhone browser the code stays in the address and
   the manifest link is removed, so the home-screen app opens at that address and lets itself in

@@ -175,10 +175,10 @@ describe("recording", () => {
       mode: "family",
       participantIds: [a.id("Ben"), a.id("Max")],
       effort: "hard",
-      note: "  Up the hill  ",
+      note: "  Up the hill  \n\n\n\n4 km, 320 m climb ",
     });
     let s = await a.see();
-    expect(s.activities).toMatchObject([{ id, date: "2027-01-03", type: "hiking", minutes: 60, note: "Up the hill", effort: "hard" }]);
+    expect(s.activities).toMatchObject([{ id, date: "2027-01-03", type: "hiking", minutes: 60, note: "Up the hill\n\n4 km, 320 m climb", effort: "hard" }]);
     let stats = familyStats(s.participants, s.activities);
     expect(stats).toMatchObject({ sessions: 1, workouts: 2, minutes: 120 });
     expect(stats.people.get(a.id("Aroha"))?.workouts).toBe(0);
@@ -223,7 +223,7 @@ describe("recording", () => {
       { minutes: 721 },
       { minutes: 12.5 },
       { minutes: Number.NaN },
-      { note: "x".repeat(141) },
+      { note: "x".repeat(281) },
       { mode: "family" as const },
       { mode: "individual" as const, who: ["Aroha", "Ben"] },
       { who: ["Aroha", "Aroha"] },

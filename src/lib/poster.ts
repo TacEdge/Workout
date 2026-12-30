@@ -3,6 +3,7 @@ import { dayOfMonth, rangeLabel } from "../../shared/dates";
 import type { Challenge, Participant } from "../../shared/model";
 import { TAGLINE } from "../../shared/product";
 import { duration, type FamilyStats } from "../../shared/stats";
+import { activities } from "../../shared/words";
 import { peakFaces, ridgePeaks } from "../ui/Ridge";
 import familyFit from "../ui/family-fit.svg";
 import lockup from "../ui/tacedge-lockup-cream.svg";
@@ -133,9 +134,9 @@ export const drawPoster = async ({ challenge, participants, stats, earned, days 
 
   // Three figures.
   const figures: [string, string][] = [
-    [String(stats.workouts), stats.workouts === 1 ? "workout" : "workouts"],
+    [String(stats.workouts), stats.workouts === 1 ? "activity" : "activities"],
     [duration(stats.minutes), "active time"],
-    [String(stats.familySessions), stats.familySessions === 1 ? "family workout" : "family workouts"],
+    [String(stats.familySessions), stats.familySessions === 1 ? "shared activity" : "shared activities"],
   ];
   const third = (W - M * 2) / 3;
   for (const [i, [value, label]] of figures.entries()) {
@@ -170,7 +171,7 @@ export const drawPoster = async ({ challenge, participants, stats, earned, days 
     c.fillStyle = SAGE;
     c.font = "500 26px 'Be Vietnam Pro'";
     const count = stats.people.get(person.id)?.workouts ?? 0;
-    c.fillText(`${count} ${count === 1 ? "workout" : "workouts"}`, x + 114, y + 80, cell - 126);
+    c.fillText(activities(count), x + 114, y + 80, cell - 126);
   }
 
   // What the family earned.

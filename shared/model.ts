@@ -53,10 +53,37 @@ export const EFFORT_LABEL: Record<Effort, string> = {
 export const MODES = ["individual", "family"] as const;
 export type Mode = (typeof MODES)[number];
 
-export const QUICK_MINUTES = [15, 30, 45, 60, 90] as const;
+export const QUICK_MINUTES = [5, 10, 15, 30, 45, 60, 90] as const;
 export const MIN_MINUTES = 1;
 export const MAX_MINUTES = 720;
-export const MAX_NOTE = 140;
+/** Room for a set of exercises or a route, short enough to read in a feed. */
+export const MAX_NOTE = 280;
+
+/**
+ * "What did you do?" is free text, never a structure. These only show the kind of thing worth
+ * keeping: sets and reps, distance, lengths, a route, a score, a first.
+ */
+export const NOTE_EXAMPLE: Record<ActivityType, string> = {
+  walking: "e.g. Beach loop with the dog, 4 km",
+  running: "e.g. 5 km around the park, 28 min",
+  cycling: "e.g. Rail trail to the café, 18 km",
+  swimming: "e.g. 20 lengths, then a wharf jump",
+  strength: "e.g. 3 × 10 press-ups, 3 × 10 lunges",
+  fitness: "e.g. 3 rounds: squats, plank, burpees",
+  sports: "e.g. Backyard cricket, won by 2 runs",
+  hiking: "e.g. Summit track, 2 h return",
+  stretching: "e.g. 10 min yoga, hamstrings, back",
+  other: "e.g. Kayak to the island and back",
+};
+export const NOTE_EXAMPLE_ANY = NOTE_EXAMPLE.strength;
+
+/** A description as it is kept: no space around it or trailing its lines, and no runs of empty lines. */
+export const tidyNote = (typed: string | null | undefined): string | null =>
+  (typed ?? "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim() || null;
 
 export const GOAL_TYPES = ["days", "workouts", "minutes"] as const;
 export type GoalType = (typeof GOAL_TYPES)[number];
@@ -137,7 +164,7 @@ export const inputProblem = (
   today: string,
 ): string | null => {
   if (!Number.isInteger(input.minutes) || input.minutes < MIN_MINUTES) return "Choose how long it took.";
-  if (input.minutes > MAX_MINUTES) return `The longest single workout is ${MAX_MINUTES / 60} hours.`;
+  if (input.minutes > MAX_MINUTES) return `The longest single activity is ${MAX_MINUTES / 60} hours.`;
   if (input.date < challenge.startDate || input.date > challenge.endDate) {
     return "Choose a day within the challenge.";
   }
@@ -145,7 +172,7 @@ export const inputProblem = (
   if (new Set(input.participantIds).size !== input.participantIds.length) return "Someone is listed twice.";
   if (input.mode === "individual" && input.participantIds.length !== 1) return "Choose who did it.";
   if (input.mode === "family" && input.participantIds.length < 2) return "Choose at least two people.";
-  if ((input.note ?? "").length > MAX_NOTE) return `Keep the note to ${MAX_NOTE} characters.`;
+  if ((input.note ?? "").length > MAX_NOTE) return `Keep what you did to ${MAX_NOTE} characters.`;
   return null;
 };
 

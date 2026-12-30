@@ -3,12 +3,12 @@ import { PEOPLE, expect, test } from "./family";
 test.describe("before the challenge", () => {
   test.use({ settings: { now: "2026-12-30T10:00:00+13:00" } });
 
-  test("counts down, takes goals, and does not take workouts yet", async ({ phone, family }) => {
+  test("counts down, takes goals, and does not take activities yet", async ({ phone, family }) => {
     const device = await (await phone()).open("Poppy");
     await expect(device.page.getByRole("heading", { level: 1 })).toHaveText(/3\s*days to go/);
     await expect(device.page.getByText("We start on Saturday 2 January.")).toBeVisible();
     await device.startLog();
-    await expect(device.sheet).toContainText("You can log workouts from Saturday 2 January.");
+    await expect(device.sheet).toContainText("You can log activities from Saturday 2 January.");
     await device.sheet.getByRole("button", { name: "Set a goal while you wait" }).click();
     await device.sheet.getByRole("button", { name: "Set goal" }).click();
     await expect(device.toast).toContainText("Goal set");
@@ -72,11 +72,11 @@ test.describe("afterwards", () => {
     await family.had(["Tess", "Max"], "2027-01-08", { type: "cycling", minutes: 30 });
     const device = await (await phone()).open("Nana Jo");
     await expect(device.page.getByRole("heading", { level: 1 })).toHaveText("We did it, together");
-    await expect(device.figure("Workouts")).toHaveText("9");
+    await expect(device.figure("Activities")).toHaveText("9");
     await expect(device.figure("Active time")).toHaveText("7 h 45");
-    await expect(device.figure("Family workouts")).toHaveText("2");
+    await expect(device.figure("Shared activities")).toHaveText("2");
     await expect(device.page.locator(".shares li")).toHaveCount(6);
-    await expect(device.page.locator(".shares li").nth(1)).toContainText("2 workouts, 1 h 45");
+    await expect(device.page.locator(".shares li").nth(1)).toContainText("2 activities, 1 h 45");
     await expect(device.page.locator(".favourites li").first()).toContainText("Walking");
     await expect(device.page.locator(".cell")).toHaveCount(78);
     await expect(device.page.locator(".badges li[data-earned]")).toHaveCount(3);

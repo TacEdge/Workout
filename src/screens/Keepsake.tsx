@@ -4,6 +4,7 @@ import { ACHIEVEMENT_INFO, FAMILY } from "../../shared/achievements";
 import { rangeLabel } from "../../shared/dates";
 import { ACTIVITY_LABEL } from "../../shared/model";
 import { duration, goalAmount } from "../../shared/stats";
+import { SHARED_COUNTING, activities, activityLabel, sharedLabel } from "../../shared/words";
 import { useMe } from "../data/family";
 import { giveFile } from "../lib/platform";
 import { go } from "../lib/router";
@@ -43,7 +44,7 @@ export function Keepsake() {
         <HeroBar />
         <p className="hero-hello">{rangeLabel(challenge.startDate, challenge.endDate)}</p>
         <h1>We did it, together</h1>
-        <Ridge days={progress.days} stats={stats} people={participants.length} today={today} />
+        <Ridge days={progress.days} stats={stats} people={participants.length} today={today} explained={stats.workouts > 0} />
         <Button className="hero-act" onClick={() => void share()} disabled={drawing} aria-busy={drawing}>
           <Share2 size={22} aria-hidden="true" /> {drawing ? "Making the picture" : "Save our picture"}
         </Button>
@@ -51,10 +52,11 @@ export function Keepsake() {
       <div className="page">
         <Figures
           items={[
-            { value: stats.workouts, label: stats.workouts === 1 ? "Workout" : "Workouts" },
+            { value: stats.workouts, label: activityLabel(stats.workouts) },
             { value: duration(stats.minutes), label: "Active time" },
-            { value: stats.familySessions, label: stats.familySessions === 1 ? "Family workout" : "Family workouts" },
+            { value: stats.familySessions, label: sharedLabel(stats.familySessions) },
           ]}
+          note={SHARED_COUNTING}
         />
 
         <Section title="What each of us did">
@@ -69,7 +71,7 @@ export function Keepsake() {
                     <span className="shares-text">
                       <b>{p.name}</b>
                       <span>
-                        {person?.workouts ?? 0} {person?.workouts === 1 ? "workout" : "workouts"}, {duration(person?.minutes ?? 0)}
+                        {activities(person?.workouts ?? 0)}, {duration(person?.minutes ?? 0)}
                       </span>
                       {badges.length > 0 && (
                         <span className="shares-badges">

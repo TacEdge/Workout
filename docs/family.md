@@ -12,22 +12,26 @@
 On an iPhone, open the link in **Safari** first. If the new icon ever asks for the family code, it is
 the last part of the family link, after `join=`; you can paste the whole link.
 
-### Log a workout
+### Log an activity
 
 Tap the green **+**, then what you did, how long, and **Save**. Any movement counts: a walk, a swim,
-backyard cricket, stretching.
+backyard cricket, stretching. Five minutes counts too.
 
-- **Did it together?** Choose **Family** and tap everyone who joined in. One person logs it, once, and
-  it counts for all of you.
+- **Want to remember it?** Under **What did you do?** write as much or as little as you like: your sets
+  and reps, how far, how many lengths, the route, the score. You can leave it empty.
+- **Did it together?** Choose **Together** and tap everyone who joined in, or **Everyone**. One person
+  logs it, once, and it counts for all of you.
+- **Logging for someone else?** Tap their picture. The button says who it will be saved for.
 - **Forgot one?** Pick an earlier day.
-- **Made a mistake?** Tap the workout, then **Edit** or **Delete**.
+- **Made a mistake?** Tap the activity, then **Edit** or **Delete**.
 - **No signal?** It says "Not saved yet", keeps it on your phone, and sends it when you are back online.
 
 ### Look around
 
 - **Home**: how the challenge is going and who has been active today.
-- **Activity**: what everyone has done. Tap the hand to give a high five.
-- **Progress**: your own days, badges and goal. A goal is optional, and you choose it.
+- **Activity**: what everyone has done, and what they wrote about it. Tap **High five** to cheer someone on;
+  they are told it was you.
+- **Progress**: your own days, activities, badges and history. A goal is optional, and you choose it.
 - **Family**: everyone, every day, and what you have earned together.
 
 Rest days are part of it. Nobody is ranked.

@@ -3,7 +3,7 @@ import { useConvex, useConvexConnectionState, useMutation, useQuery } from "conv
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { earnedAchievements, type Earned } from "../../shared/achievements";
-import { dayIn } from "../../shared/dates";
+import { dayIn, relativeDay } from "../../shared/dates";
 import { ACTIVITY_LABEL, type Activity, type ActivityInput, type Challenge, type Goal, type Participant, type Snapshot } from "../../shared/model";
 import { challengeProgress, duration, familyStats, type FamilyStats, type Progress } from "../../shared/stats";
 import { useNow } from "../lib/clock";
@@ -83,6 +83,27 @@ const useOffline = (connected: boolean): boolean => {
 export const describe = (input: Pick<ActivityInput, "type" | "minutes">): string =>
   `${ACTIVITY_LABEL[input.type]}, ${duration(input.minutes)}`;
 
+/** What "Saved" says: for whom when it was not just the person holding the phone, and which day when not today. */
+export const savedWords = (
+  input: ActivityInput,
+  recordedBy: string,
+  participants: Participant[],
+  today: string,
+): { title: string; detail: string } => {
+  const people = participants.filter((p) => input.participantIds.includes(p.id));
+  const [one] = people;
+  const title =
+    input.mode === "family"
+      ? people.length === participants.length
+        ? "Saved for everyone"
+        : `Saved for ${people.length} people`
+      : one && one.id !== recordedBy
+        ? `Saved for ${one.name}`
+        : "Saved";
+  const detail = !today || input.date === today ? describe(input) : `${describe(input)} · ${relativeDay(input.date, today)}`;
+  return { title, detail };
+};
+
 interface ProviderProps {
   token: string;
   loading: (offline: boolean) => ReactNode;
@@ -117,6 +138,8 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
   connectedNow.current = connected;
   const offlineNow = useRef(offline);
   offlineNow.current = offline;
+  // What the "Saved" message needs to say who and when, read at the moment an entry arrives.
+  const scene = useRef<{ participants: Participant[]; today: string }>({ participants: [], today: "" });
 
   const send = useCallback(
     async (item: Waiting): Promise<void> => {
@@ -137,7 +160,8 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
           await convex.mutation(api.activities.remove, { token, id });
         } else {
           outbox.remove(clientKey);
-          toast("saved", "Saved", describe(input));
+          const said = savedWords(input, item.recordedBy, scene.current.participants, scene.current.today);
+          toast("saved", said.title, said.detail);
         }
         result = { state: "saved" };
       } catch (error) {
@@ -265,6 +289,7 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
 
   // --- What the pages read -----------------------------------------------------------------------
   const today = snapshot ? dayIn(snapshot.challenge.timeZone, now) : "";
+  scene.current = { participants: snapshot?.participants ?? [], today };
   const value = useMemo((): FamilyData | null => {
     if (!snapshot) return null;
     const { challenge, participants, activities, meId } = snapshot;

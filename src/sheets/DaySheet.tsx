@@ -22,7 +22,7 @@ export function DaySheet({ personId, day }: { personId: string; day: string }) {
       )}
       {personId === me.id && (
         <Button kind={sessions.length ? "outline" : "lime"} onClick={() => openSheet({ name: "log", day })}>
-          {sessions.length ? "Add another" : "Add a workout"}
+          {sessions.length ? "Add another" : "Add an activity"}
         </Button>
       )}
     </Sheet>

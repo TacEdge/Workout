@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { dayIn } from "../shared/dates";
-import { inputProblem, mayCorrect, type ActivityInput } from "../shared/model";
+import { inputProblem, mayCorrect, tidyNote, type ActivityInput } from "../shared/model";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, type MutationCtx } from "./_generated/server";
 import { refuse, requireMe } from "./lib/access";
@@ -20,13 +20,13 @@ type Fields = ActivityInput & { participantIds: Id<"participants">[] };
 
 /** The same rules as the form, decided again here on the server's own clock. */
 const checked = async (ctx: MutationCtx, challenge: Doc<"challenges">, input: Fields) => {
-  const note = input.note?.trim() || undefined;
+  const note = tidyNote(input.note) ?? undefined;
   const problem = inputProblem({ ...input, note: note ?? null }, challenge, dayIn(challenge.timeZone, Date.now()));
   if (problem) throw refuse("invalid", problem);
   for (const id of input.participantIds) {
     const participant = await ctx.db.get(id);
     if (!participant || participant.challengeId !== challenge._id) {
-      throw refuse("not-allowed", "Someone in this workout is not in this family.");
+      throw refuse("not-allowed", "Someone in this activity is not in this family.");
     }
   }
   return {
@@ -47,7 +47,7 @@ const findLive = async (
 ): Promise<Doc<"activities">> => {
   const activity = await ctx.db.get(id);
   if (!activity || activity.challengeId !== challenge._id || activity.deletedAt !== undefined) {
-    throw refuse("gone", "This workout has already been deleted.");
+    throw refuse("gone", "This activity has already been deleted.");
   }
   return activity;
 };
@@ -64,7 +64,7 @@ export const add = mutation({
     const { challenge } = await requireMe(ctx, token);
     const recorder = await ctx.db.get(recordedBy);
     if (!recorder || recorder.challengeId !== challenge._id) throw refuse("not-allowed", "That profile is not in this family.");
-    if (clientKey.length < 16 || clientKey.length > 64) throw refuse("invalid", "This workout could not be saved. Try again.");
+    if (clientKey.length < 16 || clientKey.length > 64) throw refuse("invalid", "This activity could not be saved. Try again.");
     const already = await ctx.db
       .query("activities")
       .withIndex("by_client_key", (q) => q.eq("challengeId", challenge._id).eq("clientKey", clientKey))
@@ -88,7 +88,7 @@ export const edit = mutation({
     const { challenge, meId } = await requireMe(ctx, token);
     const activity = await findLive(ctx, challenge, id);
     if (!mayCorrect(activity, meId)) {
-      throw refuse("not-allowed", "Only someone in this workout, or whoever recorded it, can change it.");
+      throw refuse("not-allowed", "Only someone in this activity, or whoever recorded it, can change it.");
     }
     const next = await checked(ctx, challenge, input);
     await ctx.db.patch(id, {
@@ -111,7 +111,7 @@ export const remove = mutation({
     const activity = await ctx.db.get(id);
     if (!activity || activity.challengeId !== challenge._id || activity.deletedAt !== undefined) return null;
     if (!mayCorrect(activity, meId)) {
-      throw refuse("not-allowed", "Only someone in this workout, or whoever recorded it, can delete it.");
+      throw refuse("not-allowed", "Only someone in this activity, or whoever recorded it, can delete it.");
     }
     await ctx.db.patch(id, { deletedAt: Date.now(), updatedAt: Date.now(), updatedBy: meId });
     return null;

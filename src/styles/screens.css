@@ -12,7 +12,7 @@
 }
 .page {
   display: grid;
-  gap: 28px;
+  gap: 26px;
   max-width: var(--column);
   margin: 0 auto;
   padding: 24px var(--page) 0;
@@ -34,7 +34,7 @@
   justify-items: center;
   align-content: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
   color: var(--te-ink-60);
@@ -143,6 +143,7 @@
   gap: 12px;
 }
 .page-head h1 {
+  min-width: 0;
   font: 700 30px/1.1 var(--te-display);
 }
 .page-head + .page {
@@ -153,7 +154,7 @@
 .hero {
   position: relative;
   overflow: hidden;
-  padding: calc(12px + env(safe-area-inset-top)) max(var(--page), calc(50vw - var(--column) / 2 + var(--page))) 22px;
+  padding: calc(12px + env(safe-area-inset-top)) max(var(--page), calc(50vw - var(--column) / 2 + var(--page))) 20px;
   background: var(--te-forest) url("../ui/contours.svg") right -90px top -60px / 530px no-repeat;
   color: var(--te-cream);
   border-radius: 0 0 28px 28px;
@@ -162,18 +163,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  margin-bottom: 6px;
 }
 .hero-hello {
   color: var(--te-sage);
   font-weight: 500;
 }
 .hero h1 {
-  font: 700 44px/1.05 var(--te-display);
+  font: 700 40px/1.05 var(--te-display);
   letter-spacing: -0.01em;
 }
 .hero h1 small {
-  font-size: 24px;
+  font-size: 22px;
   color: var(--te-sage);
   letter-spacing: 0;
 }
@@ -189,8 +190,16 @@
   color: var(--lime);
 }
 .hero-act {
-  margin-top: 18px;
+  margin-top: 14px;
   border-color: var(--lime);
+}
+/* Who has moved today sits between how far we are and your own turn. */
+.hero-today {
+  margin-top: 14px;
+}
+.hero-today h2 {
+  font: 600 15px/1.3 var(--te-ui);
+  color: var(--te-cream);
 }
 .hero-count {
   display: flex;
@@ -199,7 +208,7 @@
   margin-top: 4px;
 }
 .hero-count b {
-  font-size: 112px;
+  font-size: 104px;
   line-height: 0.95;
   color: var(--lime);
 }
@@ -217,9 +226,29 @@
 }
 
 .ridge {
-  margin: 6px calc(var(--page) * -1) 0;
+  margin: 4px calc(var(--page) * -1) 0;
 }
-.ridge svg {
+.ridge-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 2px var(--page) 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--te-sage);
+}
+.ridge-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ridge-key svg {
+  flex: none;
+}
+.ridge-key .ridge-flag {
+  stroke-width: 1.5;
+}
+.ridge > svg {
   width: 100%;
   height: auto;
 }
@@ -263,15 +292,15 @@
 }
 .ridge-day {
   fill: var(--te-sage);
-  font: 500 12px var(--te-ui);
+  font: 500 13px var(--te-ui);
 }
 .ridge-day[data-future] {
   fill: #8b9378;
 }
+/* Today wears the same pill here as on the family's grid. */
 .ridge-day[data-today] {
-  fill: var(--lime);
+  fill: var(--te-forest);
   font-weight: 700;
-  font-size: 14px;
 }
 .ridge-today {
   fill: var(--lime);
@@ -282,7 +311,8 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 2px;
-  padding: 16px 8px 12px;
+  margin: 0 -6px;
+  padding-top: 8px;
 }
 .today-person {
   display: grid;
@@ -290,8 +320,18 @@
   align-content: start;
   gap: 9px;
   width: 100%;
-  min-height: 82px;
-  padding-top: 4px;
+  min-height: 78px;
+  padding-top: 5px;
+}
+.hero .today-person > span:nth-child(2) {
+  color: var(--te-sage);
+}
+.hero .today li[data-done] .today-person > span:nth-child(2) {
+  color: var(--te-cream);
+  font-weight: 600;
+}
+.page > .blank {
+  padding: 24px 20px;
 }
 .offer {
   display: flex;
@@ -313,41 +353,6 @@
   display: grid;
   gap: 12px;
 }
-.filter-people {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-}
-.filter-people label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: 0 1 48px;
-  min-width: 0;
-  height: 48px;
-  border-radius: 50%;
-}
-.filter-people .avatar {
-  transition: transform var(--te-motion);
-}
-.filter-people input:checked + .avatar {
-  box-shadow: 0 0 0 2px var(--te-cream), 0 0 0 5px var(--te-forest);
-}
-.filter-all {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1.5px solid var(--te-olive-edge);
-  font-weight: 600;
-  font-size: 15px;
-}
-.filter-people input:checked + .filter-all {
-  background: var(--te-forest);
-  border-color: var(--te-forest);
-  color: var(--te-cream);
-}
 .filter-day select,
 .days-earlier select {
   appearance: none;
@@ -365,23 +370,31 @@
 }
 
 /* --- Progress --- */
+.lead {
+  display: grid;
+  gap: 12px;
+}
 .goal-card {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 18px 20px;
-  border-radius: var(--te-r-panel);
-  background: var(--te-forest);
-  color: var(--te-cream);
+  gap: 14px;
+  padding: 12px 6px 12px 14px;
+}
+.goal-card[data-reached] {
+  background: var(--lime-tint);
+  border-color: var(--te-olive-edge);
 }
 .goal-ring {
-  width: 128px;
+  width: 56px;
   flex: none;
+}
+.goal-ground {
+  fill: var(--te-forest);
 }
 .goal-track,
 .goal-fill {
   fill: none;
-  stroke-width: 14;
+  stroke-width: 6;
 }
 .goal-track {
   stroke: #2b4a28;
@@ -391,38 +404,31 @@
   stroke-linecap: round;
   transition: stroke-dasharray 600ms ease;
 }
-.goal-ring text {
-  fill: var(--te-cream);
-  font: 700 38px var(--te-display);
+.goal-tick {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.goal-ring text[data-long] {
-  font-size: 23px;
+.goal-words {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
 }
 .goal-words h2 {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--te-sage);
+  color: var(--te-ink-60);
 }
 .goal-words p {
-  font: 700 24px/1.2 var(--te-display);
+  font: 700 20px/1.25 var(--te-display);
 }
-.goal-change {
-  min-height: 44px;
-  margin-bottom: -10px;
-  font-weight: 600;
-  color: var(--te-cream);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.goal-none {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 14px;
-  padding: 18px;
-}
-.goal-none .button {
-  grid-column: 1 / -1;
+.goal-card .more {
+  margin: 0;
+  padding: 0 10px;
+  flex: none;
 }
 .calendar {
   display: grid;
@@ -432,7 +438,7 @@
 }
 .calendar-head {
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--te-ink-60);
 }
 .calendar-day {
@@ -548,13 +554,21 @@
   text-align: center;
   font-weight: 400;
 }
+/* The dates stay in view while the six rows scroll beneath them. */
+.matrix thead th {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 2;
+  padding-bottom: 4px;
+  background: var(--te-card);
+}
 .matrix thead abbr {
   display: grid;
   justify-items: center;
   gap: 1px;
   padding: 4px 0;
-  border-radius: 7px;
-  font-size: 11px;
+  border-radius: 8px;
+  font-size: 12px;
   line-height: 1.2;
   color: var(--te-ink-60);
 }
@@ -571,9 +585,9 @@
   color: var(--lime);
 }
 .matrix .matrix-name {
-  padding: 12px 0 5px;
+  padding: 12px 0 6px;
   text-align: left;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .matrix-name .avatar {
@@ -584,8 +598,8 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: 38px;
-  border-radius: 7px;
+  height: 44px;
+  border-radius: 8px;
 }
 .cell[data-state="active"],
 .legend i[data-state="active"] {
@@ -601,8 +615,18 @@
 .legend i[data-state="future"] {
   border: 1.5px dashed var(--te-line-2);
 }
+/* Today's column is outlined all the way down, so a row is never read against the wrong date. */
+.matrix td[data-today] .cell {
+  box-shadow: inset 0 0 0 2.5px var(--te-forest);
+}
+.legend i[data-state="everyone"] {
+  display: grid;
+  place-items: center;
+  background: var(--te-forest);
+  color: var(--lime);
+}
 .matrix tfoot td {
-  height: 26px;
+  height: 30px;
   font-weight: 600;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
@@ -621,7 +645,7 @@
   gap: 6px 18px;
   margin-top: 14px;
   padding: 0 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--te-ink-60);
 }
 .legend span {
@@ -968,13 +992,16 @@
     gap: 5px 3px;
     padding: 12px 8px;
   }
-  .filter-people {
+  .person-tabs {
     gap: 0;
   }
-  .filter-people .avatar,
-  .filter-people .avatar svg:first-child,
-  .filter-all {
+  .person-tabs .avatar,
+  .person-tabs .avatar svg:first-child,
+  .person-tabs i {
     width: 34px !important;
     height: 34px !important;
+  }
+  .person-tabs label > span:last-child {
+    font-size: 12px;
   }
 }

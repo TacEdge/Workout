@@ -14,6 +14,21 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 
+/*
+ * From an iPhone's home screen the page runs under the clock and battery, which the phone draws in
+ * white. A band of Forest behind them keeps them readable on every page, however far it has scrolled.
+ * In a browser tab the inset is nothing, and so is the band.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  height: env(safe-area-inset-top);
+  background: var(--te-forest);
+  pointer-events: none;
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
@@ -93,8 +108,7 @@ strong {
 
 .hero :focus-visible,
 .door :focus-visible,
-.celebration :focus-visible,
-.goal-card :focus-visible {
+.celebration :focus-visible {
   outline-color: var(--te-cream);
 }
 

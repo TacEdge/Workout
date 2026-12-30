@@ -1,6 +1,6 @@
 import { expect, test } from "./family";
 
-test("with no connection a workout is kept, never called saved, and sends itself later", async ({ phone, family }) => {
+test("with no connection an activity is kept, never called saved, and sends itself later", async ({ phone, family }) => {
   const device = await (await phone()).open("Ben");
   await family.network("down");
   await expect(device.strip).toContainText("No connection");
@@ -9,13 +9,13 @@ test("with no connection a workout is kept, never called saved, and sends itself
   await expect(device.sheet).toContainText("Running, 45 min is kept on this phone");
   await expect(device.toast).toHaveCount(0);
   await device.sheet.getByRole("button", { name: "OK" }).click();
-  await expect(device.strip).toContainText("1 workout is not saved yet");
+  await expect(device.strip).toContainText("1 activity is not saved yet");
   // Nor is it counted.
   await expect(device.page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
 
   // Close the app, open it again, still no signal: it is still there, and still not called saved.
   await device.page.reload();
-  await expect(device.strip).toContainText("1 workout is not saved yet");
+  await expect(device.strip).toContainText("1 activity is not saved yet");
   expect((await family.snapshot()).activities).toHaveLength(0);
 
   await family.network("ok");
@@ -39,7 +39,7 @@ test("when the reply is lost on the way back, trying again does not record it tw
   expect((await family.snapshot()).activities).toHaveLength(1);
 });
 
-test("a waiting workout can be looked at and given up", async ({ phone, family }) => {
+test("a waiting activity can be looked at and given up", async ({ phone, family }) => {
   const device = await (await phone()).open("Max");
   await family.network("down");
   await expect(device.strip).toBeVisible();

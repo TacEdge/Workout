@@ -36,7 +36,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 8px 4px var(--page);
+  padding: 10px 8px 2px var(--page);
 }
 .sheet-head h2 {
   font: 700 24px/1.2 var(--te-display);
@@ -66,13 +66,14 @@
 }
 
 /* --- Log workout --- */
+/* Tight enough that what, how long and Save are all in view on a small phone without scrolling. */
 .log {
   display: grid;
-  gap: 18px;
+  gap: 14px;
 }
 .log-part {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   border-radius: 14px;
 }
 .log-part[data-nudge] {
@@ -99,6 +100,13 @@
   font-weight: 500;
   color: var(--te-ink-60);
 }
+.who-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px 0 -6px;
+}
 .types {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -109,9 +117,9 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 5px;
-  min-height: 74px;
-  padding: 7px 1px 6px;
+  gap: 4px;
+  min-height: 70px;
+  padding: 6px 1px 5px;
   border-radius: 14px;
   background: var(--te-card);
   border: 1.5px solid var(--te-line-2);
@@ -129,7 +137,11 @@
 .days label:has(input:checked) {
   background: var(--lime);
   border-color: var(--te-forest);
+  box-shadow: inset 0 0 0 1px var(--te-forest);
   color: var(--te-forest);
+}
+.types label:has(:checked) span {
+  font-weight: 700;
 }
 .types label:has(:checked) svg {
   animation: hop 340ms cubic-bezier(0.2, 1.8, 0.4, 1);
@@ -141,7 +153,7 @@
 }
 .minutes {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.35fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 .minutes label,
@@ -149,7 +161,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 52px;
+  min-height: 48px;
   border-radius: 14px;
   background: var(--te-card);
   border: 1.5px solid var(--te-line-2);
@@ -159,7 +171,7 @@
   font: 700 21px/1 var(--te-display);
 }
 .minutes .minutes-custom span {
-  font: 500 15px/1 var(--te-ui);
+  font: 600 16px/1 var(--te-ui);
 }
 .minutes-typed {
   display: flex;
@@ -175,9 +187,10 @@
   font: 700 30px/1 var(--te-display);
   text-align: center;
 }
+/* The third is wider, so a chosen earlier day ("Wed 6 Jan") is read whole. */
 .days {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
   gap: 6px;
 }
 .days label {
@@ -185,7 +198,7 @@
   font-size: 15px;
 }
 .days-earlier select {
-  min-height: 52px;
+  min-height: 48px;
   border: 1.5px solid var(--te-line-2);
   padding: 0 28px 0 12px;
   background-position: right 10px center;
@@ -195,25 +208,33 @@
 .days-earlier[data-chosen] select {
   background-color: var(--lime);
   border-color: var(--te-forest);
+  box-shadow: inset 0 0 0 1px var(--te-forest);
 }
 .log-more {
   min-height: 44px;
-  margin: -4px 0;
+  margin: -6px 0 -4px;
 }
-.note {
-  display: grid;
-  gap: 8px;
-}
+/* What did you do? One line that grows with what is written, and never past a third of the form. */
 .note textarea {
+  display: block;
   width: 100%;
-  min-height: 76px;
-  padding: 12px 14px;
-  border: 1.5px solid var(--te-olive-edge);
+  min-height: 48px;
+  max-height: 148px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--te-line-2);
   border-radius: 14px;
   background: var(--te-card);
-  resize: vertical;
+  line-height: 1.45;
+  resize: none;
+  overflow-y: auto;
 }
-
+.note textarea::placeholder {
+  color: var(--te-ink-60);
+  opacity: 1;
+}
+.note textarea:focus {
+  border-color: var(--te-forest);
+}
 /* --- Other sheets --- */
 .waiting-note {
   display: grid;
@@ -288,6 +309,8 @@
   font-weight: 500;
 }
 .detail-note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   padding: 12px 16px;
   border-radius: 14px;
   background: var(--te-card);
@@ -398,16 +421,10 @@
   .types span {
     font-size: 12px;
   }
-  .minutes .minutes-custom span {
-    font-size: 14px;
-  }
 }
 @media (max-width: 374px) {
   .choice label {
     flex: 1 1 auto;
-  }
-  .minutes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .people .avatar,
   .people .avatar svg:first-child,
@@ -420,5 +437,21 @@
 @media (max-width: 359px) {
   .types span {
     font-size: 11px;
+  }
+}
+
+/* A short phone: a little tighter, so the question after Minutes shows above Save and is not missed. */
+@media (max-height: 700px) {
+  .log {
+    gap: 12px;
+  }
+  .types label {
+    min-height: 62px;
+    gap: 3px;
+  }
+  .minutes label,
+  .days label,
+  .days-earlier select {
+    min-height: 44px;
   }
 }

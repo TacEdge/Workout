@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Check, CircleAlert, Info } from "lucide-react";
+import { Check, CircleAlert, Hand, Info } from "lucide-react";
 import { Leaves } from "./Leaves";
 import { dismissToast, useToast } from "./toast";
 
@@ -21,8 +21,16 @@ export function Toaster() {
       {toast && (
         <button key={toast.id} type="button" className="toast" data-tone={toast.tone} onClick={dismissToast}>
           <span className="toast-icon">
-            {toast.tone === "saved" && <Leaves count={14} />}
-            {toast.tone === "saved" ? <Check size={22} aria-hidden="true" /> : toast.tone === "problem" ? <CircleAlert size={22} aria-hidden="true" /> : <Info size={22} aria-hidden="true" />}
+            {(toast.tone === "saved" || toast.tone === "five") && <Leaves count={14} />}
+            {toast.tone === "saved" ? (
+              <Check size={22} aria-hidden="true" />
+            ) : toast.tone === "five" ? (
+              <Hand size={22} aria-hidden="true" />
+            ) : toast.tone === "problem" ? (
+              <CircleAlert size={22} aria-hidden="true" />
+            ) : (
+              <Info size={22} aria-hidden="true" />
+            )}
           </span>
           <span>
             <b>{toast.title}</b>

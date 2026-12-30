@@ -4,8 +4,7 @@ import type { Activity as Session } from "../../shared/model";
 import { newestFirst } from "../../shared/stats";
 import { useMe } from "../data/family";
 import { openSheet } from "../lib/router";
-import { Avatar } from "../ui/Avatar";
-import { Button, SessionRow } from "../ui/parts";
+import { Button, PersonTabs, SessionRow } from "../ui/parts";
 import { PageHead } from "../ui/PageHead";
 
 /** Everything the family has done, newest first. */
@@ -34,19 +33,7 @@ export function Activity() {
       <div className="page">
         {activities.length > 0 && (
           <div className="filters">
-            <fieldset className="filter-people">
-              <legend className="visually-hidden">Show</legend>
-              <label>
-                <input type="radio" name="who" checked={who === null} onChange={() => setWho(null)} />
-                <span className="filter-all">All</span>
-              </label>
-              {participants.map((p) => (
-                <label key={p.id} title={p.name}>
-                  <input type="radio" name="who" checked={who === p.id} onChange={() => setWho(p.id)} aria-label={p.name} />
-                  <Avatar person={p} size={40} />
-                </label>
-              ))}
-            </fieldset>
+            <PersonTabs name="who" label="Show" people={participants} value={who} onChange={setWho} all />
             <label className="filter-day" data-chosen={day ? true : undefined}>
               <span className="visually-hidden">Day</span>
               <select value={day} onChange={(event) => setDay(event.target.value)}>
@@ -77,10 +64,10 @@ export function Activity() {
           <div className="blank">
             <p>
               {filtered
-                ? `${who ? `${person(who)?.name ?? ""} has nothing` : "Nothing is"} logged${day ? ` for ${relativeDay(day, today).replace(/^[TY]/, (c) => c.toLowerCase())}` : " yet"}.`
+                ? `${who ? `${person(who)?.name ?? ""} has nothing` : "Nothing is"} logged${day ? ` for ${relativeDay(day, today).replace(/^(Today|Yesterday)$/, (word) => word.toLowerCase())}` : " yet"}.`
                 : progress.phase === "before"
-                  ? "Workouts will show here once the challenge starts."
-                  : "No workouts yet. Be the first."}
+                  ? "Activities will show here once the challenge starts."
+                  : "No activities yet. Be the first."}
             </p>
             {filtered ? (
               <Button
@@ -93,7 +80,7 @@ export function Activity() {
                 Show everything
               </Button>
             ) : (
-              progress.phase !== "before" && <Button onClick={() => openSheet({ name: "log" })}>Log workout</Button>
+              progress.phase !== "before" && <Button onClick={() => openSheet({ name: "log" })}>Log activity</Button>
             )}
           </div>
         )}

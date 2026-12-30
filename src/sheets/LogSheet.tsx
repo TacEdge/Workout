@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { CloudOff } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CloudOff, Users } from "lucide-react";
 import { relativeDay, shortDay, dayRange, addDays } from "../../shared/dates";
 import {
   ACTIVITY_LABEL,
@@ -9,8 +9,11 @@ import {
   EFFORT_LABEL,
   MAX_MINUTES,
   MAX_NOTE,
+  NOTE_EXAMPLE,
+  NOTE_EXAMPLE_ANY,
   QUICK_MINUTES,
   inputProblem,
+  tidyNote,
   type Activity,
   type ActivityInput,
   type ActivityType,
@@ -28,17 +31,19 @@ import { toast } from "../ui/toast";
 
 interface Draft {
   mode: Mode;
-  /** The one person of an individual workout. */
+  /** The one person of an activity done alone. */
   one: string;
-  /** Everyone in a family workout. */
+  /** Everyone in an activity done together. */
   many: string[];
   day: string;
   type: ActivityType | null;
   /** A quick choice, or what was typed. */
   minutes: number | null;
   custom: boolean;
+  /** Effort is asked for only by those who want it. */
   more: boolean;
   effort: Effort | null;
+  /** What they did, in their own words. */
   note: string;
 }
 
@@ -50,7 +55,7 @@ const draftFrom = (activity: Activity, meId: string): Draft => ({
   type: activity.type,
   minutes: activity.minutes,
   custom: !(QUICK_MINUTES as readonly number[]).includes(activity.minutes),
-  more: Boolean(activity.effort ?? activity.note),
+  more: Boolean(activity.effort),
   effort: activity.effort,
   note: activity.note ?? "",
 });
@@ -108,7 +113,7 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
             mode: draft.mode,
             participantIds: draft.mode === "individual" ? [draft.one] : participants.map((p) => p.id).filter((id) => draft.many.includes(id)),
             effort: draft.effort,
-            note: draft.note.trim() || null,
+            note: tidyNote(draft.note),
           }
         : null,
     [draft, participants],
@@ -125,7 +130,31 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
 
   const same = input && !edit && !missing ? likelyDuplicate(input, activities) : null;
 
+  // Said on the button, so logging for someone else is never a surprise.
+  const forOther = draft.mode === "individual" && draft.one !== me.id ? person(draft.one)?.name : undefined;
+  const everyone = draft.mode === "family" && draft.many.length === participants.length;
+  const saveSays = edit
+    ? "Save changes"
+    : same
+      ? "Save anyway"
+      : draft.mode === "family"
+        ? everyone
+          ? "Save for everyone"
+          : `Save for ${draft.many.length} people`
+        : forOther
+          ? `Save for ${forOther}`
+          : "Save activity";
+
   const parts = { who: useRef<HTMLDivElement>(null), type: useRef<HTMLDivElement>(null), minutes: useRef<HTMLDivElement>(null) };
+
+  // One line until there is more to say, then as tall as what has been written.
+  const words = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const box = words.current;
+    if (!box) return;
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+  }, [draft.note, draft.type]);
 
   const save = async (): Promise<void> => {
     if (busy.current) return;
@@ -180,7 +209,7 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
 
   return (
     <Sheet
-      title={edit ? "Edit workout" : "Log workout"}
+      title={edit ? "Edit activity" : "Log activity"}
       tall
       foot={
         <>
@@ -196,16 +225,18 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
           )}
           {!problem && !slow && same && (
             <p className="form-notice" role="status">
-              <b>Already recorded?</b> {person(same.recordedBy)?.name ?? "Someone"} logged {describe(same).toLowerCase()} for{" "}
-              {nameList(
-                participants.filter((p) => same.participantIds.includes(p.id)).map((p) => p.name),
-                participants.length,
-              ).replace(/^The/, "the")}{" "}
+              <b>Already logged?</b> {same.recordedBy === me.id ? "You" : (person(same.recordedBy)?.name ?? "Someone")} logged {describe(same)}
+              {same.participantIds.length === 1 && same.participantIds[0] === same.recordedBy
+                ? ""
+                : ` for ${nameList(
+                    participants.filter((p) => same.participantIds.includes(p.id)).map((p) => p.name),
+                    participants.length,
+                  ).replace(/^The/, "the")}`}{" "}
               that day.
             </p>
           )}
           <Button type="submit" form={form} data-incomplete={missing ? true : undefined} aria-busy={saving} disabled={saving}>
-            {saving ? "Saving" : missing ? missing.say : edit ? "Save changes" : same ? "Save anyway" : "Save workout"}
+            {saving ? "Saving" : missing ? missing.say : saveSays}
           </Button>
         </>
       }
@@ -221,11 +252,11 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
         <div ref={parts.who} className="log-part">
           <Choice<Mode>
             name="mode"
-            label="Kind of workout"
+            label="Who"
             value={draft.mode}
             options={[
-              { value: "individual", label: "Individual" },
-              { value: "family", label: "Family" },
+              { value: "individual", label: draft.one === me.id ? "Just me" : `Just ${person(draft.one)?.name ?? "one"}` },
+              { value: "family", label: "Together" },
             ]}
             onChange={(mode) =>
               change(
@@ -235,6 +266,21 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
               )
             }
           />
+          {draft.mode === "family" && (
+            <div className="who-head">
+              <h3>Who joined in?</h3>
+              <button
+                type="button"
+                className="everyone"
+                aria-pressed={everyone}
+                onClick={() => change({ many: everyone ? [me.id] : participants.map((p) => p.id) })}
+              >
+                <span className="pill">
+                  <Users size={18} aria-hidden="true" /> Everyone
+                </span>
+              </button>
+            </div>
+          )}
           <PeoplePicker
             label={draft.mode === "family" ? "Who joined in" : "Who did it"}
             people={participants}
@@ -255,7 +301,7 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
             {ACTIVITY_TYPES.map((t) => (
               <label key={t} title={ACTIVITY_LABEL[t]}>
                 <input type="radio" name="type" checked={draft.type === t} onChange={() => change({ type: t })} aria-label={ACTIVITY_LABEL[t]} />
-                <ActivityIcon type={t} size={28} />
+                <ActivityIcon type={t} size={26} />
                 <span>{ACTIVITY_SHORT[t]}</span>
               </label>
             ))}
@@ -282,8 +328,8 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
               </label>
             ))}
             <label className="minutes-custom">
-              <input type="radio" name="minutes" checked={draft.custom} onChange={() => change({ custom: true, minutes: null })} />
-              <span>Custom</span>
+              <input type="radio" name="minutes" checked={draft.custom} onChange={() => change({ custom: true, minutes: null })} aria-label="Other length" />
+              <span>Other</span>
             </label>
           </fieldset>
           {draft.custom && (
@@ -303,6 +349,21 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
             </label>
           )}
         </div>
+
+        <label className="log-part note">
+          <h3>
+            What did you do?
+            <span>{draft.note.length >= MAX_NOTE - 40 ? `${MAX_NOTE - draft.note.length} left` : "Optional"}</span>
+          </h3>
+          <textarea
+            ref={words}
+            rows={1}
+            maxLength={MAX_NOTE}
+            placeholder={draft.type ? NOTE_EXAMPLE[draft.type] : NOTE_EXAMPLE_ANY}
+            value={draft.note}
+            onChange={(event) => change({ note: event.target.value })}
+          />
+        </label>
 
         <div className="log-part">
           <h3>Day</h3>
@@ -333,7 +394,9 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
 
         {draft.more ? (
           <div className="log-part">
-            <h3>Effort</h3>
+            <h3>
+              Effort <span>Optional</span>
+            </h3>
             <Choice<Effort | "none">
               name="effort"
               label="Effort"
@@ -341,14 +404,10 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
               options={[{ value: "none", label: "Not set" }, ...EFFORTS.map((e) => ({ value: e, label: EFFORT_LABEL[e] }))]}
               onChange={(e) => change({ effort: e === "none" ? null : e })}
             />
-            <label className="note">
-              <h3>Note</h3>
-              <textarea rows={2} maxLength={MAX_NOTE} value={draft.note} onChange={(event) => change({ note: event.target.value })} />
-            </label>
           </div>
         ) : (
           <Button kind="text" className="log-more" onClick={() => change({ more: true })}>
-            Add effort or a note
+            Add effort
           </Button>
         )}
       </form>

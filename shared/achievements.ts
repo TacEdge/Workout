@@ -21,7 +21,7 @@ export interface AchievementInfo {
 export const MILESTONES = [25, 50] as const;
 
 export const PERSONAL: AchievementInfo[] = [
-  { key: "first-move", title: "First Move", how: "Record your first activity" },
+  { key: "first-move", title: "First Move", how: "Log your first activity" },
   { key: "on-a-roll", title: "On a Roll", how: "Three days in a row" },
   { key: "mix-it-up", title: "Mix It Up", how: "Three different activity types" },
   { key: "halfway-hero", title: "Halfway Hero", how: "Seven active days" },
@@ -29,10 +29,10 @@ export const PERSONAL: AchievementInfo[] = [
 ];
 
 export const FAMILY: AchievementInfo[] = [
-  { key: "family-time", title: "Family Time", how: "Complete a family workout" },
+  { key: "family-time", title: "Family Time", how: "Do an activity together" },
   { key: "all-in", title: "All In", how: "Everyone active on the same day" },
-  { key: "stronger-together", title: "Stronger Together", how: "25 workouts together" },
-  { key: "team-fifty", title: "Team Fifty", how: "50 workouts together" },
+  { key: "stronger-together", title: "Stronger Together", how: "25 activities between us" },
+  { key: "team-fifty", title: "Team Fifty", how: "50 activities between us" },
   { key: "challenge-complete", title: "Challenge Complete", how: "Reach the end of the challenge" },
 ];
 

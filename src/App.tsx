@@ -18,6 +18,7 @@ import { SessionSheet } from "./sheets/SessionSheet";
 import { WaitingSheet } from "./sheets/WaitingSheet";
 import { Brand } from "./ui/Brand";
 import { Celebrations } from "./ui/Celebrations";
+import { HighFiveNews } from "./ui/HighFiveNews";
 import { Button } from "./ui/parts";
 import { Sheet } from "./ui/Sheet";
 import { Toaster } from "./ui/Toaster";
@@ -41,7 +42,7 @@ function Nav() {
   return (
     <nav className="nav" aria-label="Main">
       {TABS.slice(0, 2).map(tab)}
-      <button type="button" className="tab-log" onClick={() => openSheet({ name: "log" })} aria-label="Log workout">
+      <button type="button" className="tab-log" onClick={() => openSheet({ name: "log" })} aria-label="Log activity">
         <i>
           <Plus size={30} strokeWidth={2.6} aria-hidden="true" />
         </i>
@@ -60,7 +61,7 @@ function Connection() {
       <button type="button" className="strip" data-tone="waiting" onClick={() => openSheet({ name: "waiting" })}>
         <CloudOff size={18} aria-hidden="true" />
         <span>
-          <b>{waiting.length === 1 ? "1 workout is not saved yet" : `${waiting.length} workouts are not saved yet`}</b>
+          <b>{waiting.length === 1 ? "1 activity is not saved yet" : `${waiting.length} activities are not saved yet`}</b>
         </span>
         <span>View</span>
       </button>
@@ -79,7 +80,7 @@ function NotYet() {
   const { challenge, me } = useMe();
   return (
     <Sheet title="Almost time" foot={<Button onClick={closeSheet}>OK</Button>}>
-      <p className="aside">You can log workouts from {longDay(challenge.startDate)}.</p>
+      <p className="aside">You can log activities from {longDay(challenge.startDate)}.</p>
       {!me.goal && (
         <Button kind="outline" onClick={() => openSheet({ name: "goal" })}>
           Set a goal while you wait
@@ -130,6 +131,7 @@ function Inside() {
       </div>
       <Sheets />
       <Celebrations />
+      <HighFiveNews />
     </div>
   );
 }

@@ -148,13 +148,18 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.figures-card {
+  padding: 16px 4px 14px;
   background: var(--te-card);
   border: 1px solid var(--te-line);
   border-radius: var(--te-r-panel);
-  padding: 16px 4px 14px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.figures[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .figures > div {
   display: flex;
@@ -172,8 +177,17 @@
   white-space: nowrap;
 }
 .figures dt {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.25;
+  color: var(--te-ink-60);
+}
+.figures-note {
+  margin: 14px 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--te-line);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
   color: var(--te-ink-60);
 }
 .blank {
@@ -194,24 +208,19 @@
   color: var(--te-ink-60);
 }
 
-/* --- Sessions --- */
+/* --- Sessions: who, what and how long each have their own place --- */
 .sessions > li {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-right: 10px;
 }
 .sessions > li + li {
   border-top: 1px solid var(--te-line);
 }
 .session-main {
-  flex: 1;
-  min-width: 0;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 4px 14px 14px;
+  width: 100%;
+  padding: 14px 14px 13px;
 }
 .session-icon {
   display: grid;
@@ -228,25 +237,43 @@
   color: var(--lime);
 }
 .session-text {
+  flex: 1;
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 2px;
 }
 .session-who {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.3;
-  color: var(--te-ink-60);
+  color: var(--te-ink);
 }
+.session-who b {
+  min-width: 0;
+}
+/* What it was on the left, how long on the right: the eye finds each without reading the other. */
 .session-what {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 16px;
   line-height: 1.3;
   color: var(--te-ink);
 }
 .session-what b {
+  flex: none;
+  font: 700 18px/1.2 var(--te-display);
   white-space: nowrap;
+}
+/* With nobody named above it (your own history), the activity leads. */
+.session-what:first-child {
+  padding-top: 2px;
+}
+.session-what:first-child > span {
+  font-weight: 600;
 }
 .session-facts {
   display: flex;
@@ -260,46 +287,89 @@
   font-weight: 600;
   color: var(--leaf-text);
 }
+/* What they did, in their words: kept as written, line breaks and all. The whole of it is a tap away. */
 .session-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  margin: 1px 0 2px;
   font-size: 15px;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   color: var(--te-ink);
 }
-.high-five {
-  position: relative;
+
+/* --- High fives: a button with its name on it, and the faces of whoever gave one --- */
+.fives {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 48px;
-  height: 48px;
-  padding: 0 12px;
-  border-radius: 24px;
-  border: 1.5px solid var(--te-olive-edge);
-  color: var(--te-forest);
-  font-size: 15px;
+  gap: 10px;
+  margin-top: -6px;
+  padding: 0 14px 9px 72px;
+}
+/* The button is a full finger tall; the pill drawn inside it is a little less, to sit lightly in a list. */
+.high-five,
+.everyone {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
   flex: none;
-  transition: transform var(--te-motion);
 }
-.high-five:active {
-  transform: scale(0.9) rotate(-8deg);
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px 0 12px;
+  border-radius: 19px;
+  border: 1.5px solid var(--te-olive-edge);
+  background: var(--te-card);
+  color: var(--te-forest);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform var(--te-motion), background var(--te-motion);
 }
-.high-five[aria-pressed="true"] {
+.high-five:active .pill,
+.everyone:active .pill {
+  transform: scale(0.95);
+}
+[aria-pressed="true"] > .pill {
   background: var(--lime);
   border-color: var(--te-forest);
+  box-shadow: inset 0 0 0 0.5px var(--te-forest);
 }
-.high-five[aria-pressed="true"] svg {
-  animation: wave 420ms ease;
+.high-five .pill > svg {
+  transform-origin: 50% 90%;
 }
-.high-five[data-own] {
-  border-color: transparent;
-  background: var(--lime-tint);
+.high-five[aria-pressed="true"] .pill > svg {
+  stroke-width: 2.5;
+  animation: wave 520ms ease;
+}
+.fives-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--te-ink-60);
+}
+.fives-from > svg {
+  color: var(--leaf-text);
+}
+.fives-from .avatar {
+  animation: pop 320ms cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 @keyframes wave {
   30% {
-    transform: rotate(-22deg) scale(1.25);
+    transform: rotate(-24deg) scale(1.3);
   }
   65% {
-    transform: rotate(14deg) scale(1.1);
+    transform: rotate(16deg) scale(1.12);
   }
 }
 
@@ -391,7 +461,7 @@
 .minutes input[type="radio"],
 .days input,
 .choice input,
-.filter-people input {
+.person-tabs input {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -402,7 +472,8 @@
   cursor: pointer;
 }
 .people span:last-child,
-.today-person > span:nth-child(2) {
+.today-person > span:nth-child(2),
+.person-tabs label > span:last-child {
   font-size: 13px;
   line-height: 1.2;
   text-align: center;
@@ -417,10 +488,48 @@
 .minutes label:has(:focus-visible),
 .days label:has(:focus-visible),
 .choice label:has(:focus-visible),
-.filter-people label:has(:focus-visible) {
+.person-tabs label:has(:focus-visible) {
   outline: 3px solid var(--te-forest);
   outline-offset: 2px;
   border-radius: 12px;
+}
+/* Faces with names under them: who to show, or whose progress this is. */
+.person-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+.person-tabs[data-all] {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.person-tabs label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  padding: 5px 0 2px;
+}
+.person-tabs i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--te-olive-edge);
+  color: var(--te-forest);
+}
+.person-tabs input:checked ~ .avatar {
+  box-shadow: 0 0 0 2px var(--te-cream), 0 0 0 5px var(--te-forest);
+}
+.person-tabs input:checked ~ i {
+  background: var(--te-forest);
+  border-color: var(--te-forest);
+  color: var(--te-cream);
+}
+.person-tabs input:checked ~ span:last-child {
+  color: var(--te-ink);
+  font-weight: 700;
 }
 .choice {
   display: flex;
@@ -537,8 +646,14 @@
   color: var(--te-forest);
   flex: none;
 }
-.toast[data-tone="saved"] .toast-icon {
+.toast[data-tone="saved"] .toast-icon,
+.toast[data-tone="five"] .toast-icon {
   background: var(--lime);
+}
+.toast[data-tone="five"] .toast-icon > svg {
+  stroke-width: 2.4;
+  transform-origin: 50% 90%;
+  animation: wave 620ms ease 120ms;
 }
 .toast-icon > svg {
   stroke-width: 3;
