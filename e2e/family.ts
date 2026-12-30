@@ -6,6 +6,8 @@ import type { ActivityInput, Snapshot } from "../shared/model";
 /** The invented family of dev/example.ts. The real family's names are never in this repository. */
 export const PEOPLE = ["Aroha", "Ben", "Nana Jo", "Tess", "Max", "Poppy"] as const;
 export type Name = (typeof PEOPLE)[number] | (string & {});
+/** ENGINE=webkit runs everything on Safari's engine, with one worker. See .github/workflows/safari.yml. */
+export const SAFARI = process.env.ENGINE === "webkit";
 export const CODE = "7K4MQ2XP9HTR";
 
 type Kind = "query" | "mutation";
@@ -166,9 +168,9 @@ export const test = base.extend<Fixtures, { server: string }>({
 
   browser: [
     async ({ playwright, server }, use) => {
-      const browser = await playwright.chromium.launch({
-        args: [`--host-resolver-rules=MAP backend.localhost:80 ${new URL(server).host}`],
-      });
+      const browser = SAFARI
+        ? await playwright.webkit.launch()
+        : await playwright.chromium.launch({ args: [`--host-resolver-rules=MAP backend.localhost:80 ${new URL(server).host}`] });
       await use(browser);
       await browser.close();
     },

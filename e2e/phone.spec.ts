@@ -1,5 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { CODE, PEOPLE, expect, test, type Backend, type Phone } from "./family";
+import { CODE, PEOPLE, SAFARI, expect, test, type Backend, type Phone } from "./family";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1";
 
@@ -29,10 +29,12 @@ test("can be added to the home screen, and opens there with no signal", async ({
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "Family Fit");
 
   await page.evaluate(() => navigator.serviceWorker.ready);
-  // Chrome's own answer to "can this be installed?".
-  const chrome = await page.context().newCDPSession(page);
-  const { installabilityErrors } = (await chrome.send("Page.getInstallabilityErrors")) as { installabilityErrors: { errorId: string }[] };
-  expect(installabilityErrors.map((e) => e.errorId).filter((id) => id !== "in-incognito")).toEqual([]);
+  if (!SAFARI) {
+    // Chrome's own answer to "can this be installed?".
+    const chrome = await page.context().newCDPSession(page);
+    const { installabilityErrors } = (await chrome.send("Page.getInstallabilityErrors")) as { installabilityErrors: { errorId: string }[] };
+    expect(installabilityErrors.map((e) => e.errorId).filter((id) => id !== "in-incognito")).toEqual([]);
+  }
   await expect.poll(() => page.evaluate(() => caches.keys().then((k) => k.length))).toBeGreaterThan(0);
   await page.context().setOffline(true);
   await family.network("down");

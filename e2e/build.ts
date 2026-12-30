@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 export default function build(): void {
   execFileSync("npx", ["vite", "build", "--outDir", "dist-e2e", "--emptyOutDir", "--logLevel", "error"], {
     stdio: "inherit",
-    env: { ...process.env, VITE_CONVEX_URL: "http://backend.localhost" },
+    // Safari's engine cannot map names, so there it is one worker at a time, on the first worker's own port.
+    env: { ...process.env, VITE_CONVEX_URL: process.env.ENGINE === "webkit" ? "http://127.0.0.1:3300" : "http://backend.localhost" },
   });
 }
