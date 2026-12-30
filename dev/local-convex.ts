@@ -7,7 +7,7 @@
  * It also serves `dist/` the way the hosted deployment does. The `/__test` routes set the clock and
  * break the connection on purpose. None of this is ever deployed.
  */
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { convexTest } from "convex-test";
@@ -212,6 +212,15 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8",
 };
 
+/** Above 1, `dist/` is served as if a later version had been released: a new service worker and a new page. */
+let release = 1;
+const asReleased = (file: string): string => {
+  const text = readFileSync(file, "utf8");
+  return file.endsWith("sw.js")
+    ? text.replace(/(index\.html",\s*"?revision"?:\s*")/, `$1${release}`)
+    : text.replace("</head>", `<meta name="release" content="${release}"></head>`);
+};
+
 const serveFile = (path: string, response: ServerResponse): void => {
   const root = join(import.meta.dirname, "..", process.env.DIST ?? "dist");
   let file = join(root, normalize(path));
@@ -228,7 +237,8 @@ const serveFile = (path: string, response: ServerResponse): void => {
     return;
   }
   response.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
-  createReadStream(file).pipe(response);
+  if (release > 1 && /(sw\.js|index\.html)$/.test(file)) response.end(asReleased(file));
+  else createReadStream(file).pipe(response);
 };
 
 const readJson = async (request: IncomingMessage): Promise<Record<string, unknown>> => {
@@ -245,6 +255,7 @@ const reset = async (config: Record<string, unknown> = {}): Promise<void> => {
   backend = makeBackend();
   replies = new Map();
   network = "ok";
+  release = 1;
   await run("mutation", "setup:configure", { ...EXAMPLE, ...config } as JSONValue, true);
   refresh();
 };
@@ -265,6 +276,8 @@ export const startLocalConvex = async (port: number): Promise<() => Promise<void
           setClock(body.now);
         } else if (action === "network") {
           setNetwork(body.mode as Network);
+        } else if (action === "release") {
+          release += 1;
         } else if (action === "run") {
           result = await run(body.kind as Kind, String(body.path), (body.args ?? {}) as JSONValue, true);
           refresh();

@@ -32,6 +32,8 @@ export class Backend {
 
   run = (kind: Kind, path: string, args: unknown): Promise<unknown> => this.post("run", { kind, path, args });
   network = (mode: "ok" | "down" | "lose-replies"): Promise<unknown> => this.post("network", { mode });
+  /** A later version of the app is released. */
+  release = (): Promise<unknown> => this.post("release", {});
   clock = async (now: string): Promise<void> => {
     this.now = now;
     await this.post("clock", { now });

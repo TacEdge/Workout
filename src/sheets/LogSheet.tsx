@@ -154,6 +154,8 @@ export function LogSheet({ edit, day }: { edit?: Activity; day?: string }) {
     if (!box) return;
     box.style.height = "auto";
     box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+    // With the keyboard up there is little room, and dictated words arrive all at once: keep the box clear of Save.
+    if (document.activeElement === box) box.scrollIntoView({ block: "nearest" });
   }, [draft.note, draft.type]);
 
   const save = async (): Promise<void> => {

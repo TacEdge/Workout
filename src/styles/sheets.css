@@ -227,6 +227,7 @@
   line-height: 1.45;
   resize: none;
   overflow-y: auto;
+  scroll-margin-block: 12px;
 }
 .note textarea::placeholder {
   color: var(--te-ink-60);

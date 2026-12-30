@@ -1,11 +1,19 @@
 # The development site: an invented family, for trying changes. Runs on every push, or by hand.
 # It can only reach the development deployment: the key comes from the "tac-edge-workout" environment,
-# and scripts/release.ts refuses any key that is not a development key.
+# and scripts/settings.ts refuses any key that is not a development key.
 name: Deploy to development
 on:
   push:
     branches: [main, "claude/**"]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: An earlier commit to put back (all 40 characters), to rehearse going back a version
+        required: false
+      drill:
+        description: Rehearse restoring the data from a copy, afterwards
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +25,8 @@ concurrency:
 jobs:
   check:
     uses: ./.github/workflows/check.yml
+    with:
+      commit: ${{ inputs.commit }}
 
   deploy:
     needs: check
@@ -29,6 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -39,7 +50,12 @@ jobs:
         id: release
         run: node --import tsx scripts/release.ts development
         env:
-          # Only this step can read the key.
+          # Only the steps that name it can read the key.
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEV_DEPLOY_KEY }}
+      - name: Copy the data, damage it, and restore it
+        if: inputs.drill
+        run: node --import tsx scripts/recovery-drill.ts
+        env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEV_DEPLOY_KEY }}
       - run: npx playwright install --with-deps chromium
       - name: Try the live site with two phones

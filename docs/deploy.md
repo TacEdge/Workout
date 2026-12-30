@@ -13,30 +13,39 @@ is no other server. A family of six is far inside Convex's free plan.
 | Secrets there | `CONVEX_DEV_DEPLOY_KEY` | `CONVEX_PROD_DEPLOY_KEY`, `FAMILY_NAMES`, `FAMILY_CODE` |
 
 The two deployments have separate data. Each workflow maps its own secret to `CONVEX_DEPLOY_KEY`, and
-`scripts/release.ts` stops before changing anything if a key is the wrong kind for the release.
+`scripts/settings.ts` stops before anything is changed if a key is the wrong kind for the release.
 
 ## Before the first production release
 
-Add two secrets to the **`tac-edge-workout-production`** environment
-(GitHub → Settings → Environments → tac-edge-workout-production → Add environment secret):
-
-- `FAMILY_NAMES`: the names in the order they should appear, with commas between.
-- `FAMILY_CODE`: at least 12 letters and numbers, chosen at random. It is the only key to the family's
-  data, so do not use a word, a name or a date. The app ignores spaces and dashes.
+1. Add two secrets to the **`tac-edge-workout-production`** environment
+   (GitHub → Settings → Environments → tac-edge-workout-production → Add environment secret):
+   - `FAMILY_NAMES`: the names in the order they should appear, with commas between.
+   - `FAMILY_CODE`: 16 letters and numbers chosen at random (12 at the least). It is the only key to the
+     family's data, so never a word, a name or a date. The app ignores spaces and dashes. It must not be
+     the development site's code, which is public.
+2. GitHub → Actions → **Deploy to production** → **Run workflow** → *check the settings*. This reads the
+   settings and the deployment and changes nothing. It says what is missing, all at once, and prints a
+   fingerprint of the names, their order, the dates and the code. The fingerprint gives none of them
+   away, and changes if any of them does.
 
 The dates, time zone and title are in [`challenge.json`](../challenge.json).
 
 ## Release to production
 
-1. GitHub → Actions → **Deploy to production** → **Run workflow** → branch `main`.
-2. Type `production` and run it.
-3. The end of the "Deploy the app" step shows the site's address, the dates, and how many people,
-   phones and workouts it holds. Before the first day, workouts must be **0**.
+1. GitHub → Actions → **Deploy to production** → **Run workflow** → branch `main` → *release*, and paste the
+   approved commit, all 40 characters. Only a commit on `main` is accepted, and it is checked again first.
+2. The release then, in order: copies the data already there (kept inside Convex), deploys, makes sure the
+   app talks to this database and no other, sets the challenge up, and opens the family link as a phone
+   would. That look chooses no profile and records nothing.
+3. The end of the "Deploy the app" step shows the site's address, the dates and the counts. Before the
+   first day, activities must be **0**.
 4. The family link is that address followed by `/#join=` and the family code. Write it out yourself; the
    log never shows the code.
 
-Releasing again is safe. It updates the app and the challenge's settings and never touches a workout.
-Phones pick up a new version by themselves, the next time the app is put away and opened again.
+Releasing again is safe. It updates the app and the challenge's settings and never touches an activity. It
+is refused, with nothing changed, if the names are in a different order, if someone is missing, or if new
+dates would leave out a day that has an activity. Phones pick up a new version by themselves, the next time
+the app is put away and opened again.
 
 For a second pair of eyes, turn on **Required reviewers** in the production environment's settings.
 
@@ -44,27 +53,38 @@ For a second pair of eyes, turn on **Required reviewers** in the production envi
 
 | To | Do this |
 |---|---|
-| Fix a name | Change `FAMILY_NAMES`, keeping the order, and release. Records stay with the person. |
+| Fix a name | Change `FAMILY_NAMES`, keeping the order, and release. Records and animals stay with the place in the list. |
 | Add someone | Add them at the end of `FAMILY_NAMES` and release (six at most). |
 | Change the dates | Edit `challenge.json` and release. |
 | Deal with a link that got out | Change `FAMILY_CODE` and release, then run `setup:signOutEveryone` (below). Send the new link. |
 | Run another challenge | Give `challenge.json` a new `slug` and dates, set a new `FAMILY_CODE`, and release. The old challenge stays with its old link. |
-| Keep a copy | In the app: Family → **Save as a spreadsheet**. For everything, with the production key set as `CONVEX_DEPLOY_KEY`: `npx convex export --path backup.zip`. |
+| Keep a copy | In the app: Family → **Save as a spreadsheet**. For everything: Convex dashboard → the production deployment → Settings → Backup & Restore → **Backup now**. |
 
 To run a function by hand: Convex dashboard → the production deployment → Functions → `setup` →
 **Run function**. `setup:signOutEveryone` and `setup:status` take `{ "slug": "summer-2027" }`. These are
 internal: no phone or website can call them.
 
-Deleted workouts are hidden rather than erased, so one deleted by mistake can be brought back: Convex
-dashboard → Data → `activities`, and clear `deletedAt`.
+## Going back
+
+| If | Do this |
+|---|---|
+| A new version is worse | Run **Deploy to production** → *release* with the earlier commit. The records are not touched. |
+| An activity was deleted by mistake | Deleted activities are hidden, not erased. Convex dashboard → Data → `activities`, and clear its `deletedAt`. |
+| The records are damaged | Convex dashboard → Settings → Backup & Restore, and restore the latest copy. Or, with the production key set as `CONVEX_DEPLOY_KEY`: `npx convex import --replace backup.zip`. Anything recorded since the copy is lost, so make a fresh copy first. |
+
+There is no automatic daily copy on Convex's free plan. During a challenge, make one by hand every few days.
+
+Both ways back can be rehearsed on the development site: **Deploy to development** → **Run workflow**, with an
+earlier commit, or with *Rehearse restoring the data* ticked (`scripts/recovery-drill.ts`).
 
 ## Privacy
 
 - Getting in takes the family code. The database keeps only a fingerprint (hash) of it, and of each
   phone's own key. Every read and every change is checked on the server.
 - The code sits after a `#` in the link. Browsers never send that part to a server, so it is not in web logs.
-- It is made for a family that trusts each other: anyone with the link can choose any profile. A workout
-  can be changed only by someone in it or whoever recorded it.
+- There is no limit on how many codes someone may try, so the length of the code is what protects the family.
+- It is made for a family that trusts each other: anyone with the link can choose any profile. An
+  activity can be changed only by someone in it or whoever recorded it.
 - The website's files are public, as any website's are, and contain nothing about the family.
 - Never put a name, the code or a key in this repository, in an issue or in a workflow file. If it is
   public, so are its workflow logs.
@@ -73,5 +93,5 @@ dashboard → Data → `activities`, and clear `deletedAt`.
 
 - **A release stopped.** The last lines say why, and what was or was not changed. Fix it and run it again.
 - **"The key is a dev key"** (or prod): the secret holds the other deployment's key. Nothing was changed.
+- **"The names are in a different order"**: put `FAMILY_NAMES` back in the order it was. Nothing was changed.
 - **A phone asks for the code again.** Open the family link again. Nothing is lost: the record is not on the phone.
-- **Go back a version.** Revert the commit on `main` and release.

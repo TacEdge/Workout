@@ -73,6 +73,34 @@ const everyScreen = async (device: Phone, look: (name: string) => Promise<void>)
   await look("Goal");
 };
 
+/** Whatever does not fit, or is too small for a thumb. */
+const misfits = (device: Phone, people: readonly string[]): Promise<string[]> =>
+  device.page.evaluate((names) => {
+    const found: string[] = [];
+    const root = document.scrollingElement;
+    if (root && root.scrollWidth > window.innerWidth) found.push(`scrolls sideways by ${root.scrollWidth - window.innerWidth}`);
+    const scope = document.querySelector("dialog[open]") ?? document;
+    for (const e of scope.querySelectorAll<HTMLElement>("button, select, textarea, input, a")) {
+      const target = e.closest("label") ?? e;
+      const r = target.getBoundingClientRect();
+      if (r.width === 0) continue;
+      const say = (e.getAttribute("aria-label") ?? target.textContent ?? "").trim().slice(0, 30);
+      // Thirteen days, or six people, across the smallest phone cannot each be 44 wide.
+      const [w, h] = e.classList.contains("cell") ? [18, 44] : e.closest(".person-tabs, .people, .today, .calendar") ? [35, 44] : [44, 44];
+      if (r.width < w - 0.5 || r.height < h - 0.5) found.push(`"${say}" is ${Math.round(r.width)} by ${Math.round(r.height)}`);
+      if (r.left < -0.5 || r.right > window.innerWidth + 0.5) found.push(`"${say}" runs off the side`);
+    }
+    for (const e of scope.querySelectorAll<HTMLElement>("button > span, .types span, .choice span, .figures dd, h1, h2")) {
+      if (!e.matches(".visually-hidden, .avatar") && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) found.push(`"${e.textContent}" is cut off`);
+    }
+    // A name is always whole: never cut short, and never run under its neighbour.
+    for (const e of scope.querySelectorAll<HTMLElement>("*")) {
+      const own = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && names.includes(n.textContent?.trim() ?? ""));
+      if (own && !e.closest(".visually-hidden") && e.clientWidth > 0 && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 4)) found.push(`the name "${e.textContent}" is cut off`);
+    }
+    return found;
+  }, people);
+
 for (const [width, height, what] of [
   [320, 568, "the smallest iPhone"],
   [375, 667, "iPhone SE"],
@@ -85,30 +113,106 @@ for (const [width, height, what] of [
     await busy(family);
     const device = await (await phone({ viewport: { width, height } })).open("Tess");
     await everyScreen(device, async (name) => {
-      const problems = await device.page.evaluate(() => {
-        const found: string[] = [];
-        const root = document.scrollingElement;
-        if (root && root.scrollWidth > window.innerWidth) found.push(`scrolls sideways by ${root.scrollWidth - window.innerWidth}`);
-        const scope = document.querySelector("dialog[open]") ?? document;
-        for (const e of scope.querySelectorAll<HTMLElement>("button, select, textarea, input, a")) {
-          const target = e.closest("label") ?? e;
-          const r = target.getBoundingClientRect();
-          if (r.width === 0) continue;
-          const say = (e.getAttribute("aria-label") ?? target.textContent ?? "").trim().slice(0, 30);
-          // Thirteen days, or six people, across the smallest phone cannot each be 44 wide.
-          const [w, h] = e.classList.contains("cell") ? [18, 44] : e.closest(".person-tabs, .people, .today, .calendar") ? [35, 44] : [44, 44];
-          if (r.width < w - 0.5 || r.height < h - 0.5) found.push(`"${say}" is ${Math.round(r.width)} by ${Math.round(r.height)}`);
-          if (r.left < -0.5 || r.right > window.innerWidth + 0.5) found.push(`"${say}" runs off the side`);
-        }
-        for (const e of scope.querySelectorAll<HTMLElement>("button > span, .types span, .choice span, .figures dd, h1, h2")) {
-          if (!e.matches(".visually-hidden, .avatar") && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) found.push(`"${e.textContent}" is cut off`);
-        }
-        return found;
-      });
+      const problems = await misfits(device, PEOPLE);
       expect.soft(problems, name).toEqual([]);
     });
   });
 }
+
+test.describe("a family with longer names", () => {
+  const people = ["Granddad", "Gran", "Esme", "Big Walter", "Wee Walter", "Ruth"];
+  test.use({ settings: { now: "2027-01-05T09:00:00+13:00", config: { participants: people } } });
+
+  for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]] as const) {
+    test(`shows every name whole, everywhere, at ${width} by ${height}`, async ({ phone, family }) => {
+      await family.had(people, "2027-01-02", { note: "3 × 10 press-ups\n3 × 10 lunges\n3 × 15 sit-ups" });
+      await family.had(["Big Walter", "Wee Walter"], "2027-01-04", { type: "sports" });
+      await family.had(["Wee Walter"], "2027-01-05", { type: "cycling" });
+      const device = await (await phone({ viewport: { width, height } })).open();
+      expect.soft(await misfits(device, people), "Who are you?").toEqual([]);
+      await device.page.getByRole("button", { name: "Big Walter", exact: true }).click();
+      await everyScreen(device, async (name) => expect.soft(await misfits(device, people), name).toEqual([]));
+      await device.page.goBack();
+      await device.go("Family");
+      await expect(device.page.locator(".matrix tbody th")).toHaveText(people);
+      await device.page.getByRole("button", { name: /Wee Walter.*4 Jan/ }).click();
+      await expect(device.sheet).toContainText("Big Walter and Wee Walter");
+      expect.soft(await misfits(device, people), "A day in the grid").toEqual([]);
+    });
+  }
+});
+
+for (const [width, height, keyboard] of [[375, 667, 260], [390, 844, 336], [430, 932, 346]] as const) {
+  test(`with the keyboard up on ${width} by ${height}, what is being typed and Save are both in view`, async ({ phone, family }) => {
+    const device = await (await phone({ viewport: { width, height } })).open("Tess");
+    await device.startLog();
+    await device.pick("Strength training");
+    await device.pick("30 minutes");
+    const words = device.sheet.getByLabel("What did you do?");
+    await words.click();
+    // As on Android, where the page is told to make room for the keyboard. An iPhone lays it over the page instead.
+    await device.page.setViewportSize({ width, height: height - keyboard });
+    const clear = async (after: string): Promise<void> => {
+      const box = await words.boundingBox();
+      const foot = await device.sheet.locator(".sheet-foot").boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0), after).toBeLessThanOrEqual(foot?.y ?? 0);
+    };
+    // Dictated or pasted, all at once.
+    await words.fill("3 × 10 press-ups\n3 × 10 lunges\n3 × 15 sit-ups");
+    await clear("dictated");
+    // And typed, a key at a time.
+    await words.fill("");
+    for (const line of ["3 × 10 press-ups", "3 × 10 lunges", "3 × 15 sit-ups"]) {
+      if ((await words.inputValue()) !== "") await device.page.keyboard.press("Enter");
+      await device.page.keyboard.type(line);
+      await clear(line);
+    }
+    const save = device.sheet.getByRole("button", { name: "Save activity" });
+    await expect(save).toBeInViewport({ ratio: 1 });
+    await save.click();
+    await expect(device.toast).toContainText("Saved");
+    expect((await family.snapshot()).activities[0]?.note).toBe("3 × 10 press-ups\n3 × 10 lunges\n3 × 15 sit-ups");
+  });
+}
+
+test("a new version waits until the app is put away, and keeps the person, the half-filled form and anything unsent", async ({ phone, family }) => {
+  const device = await (await phone()).open("Tess");
+  const { page } = device;
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  const look = (state: "visible" | "hidden"): Promise<void> =>
+    page.evaluate((s) => {
+      Object.defineProperty(document, "visibilityState", { value: s, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, state);
+  const released = page.locator('meta[name="release"]');
+
+  await family.network("down");
+  await device.log("Running", 45);
+  await device.sheet.getByRole("button", { name: "OK" }).click();
+  await device.startLog();
+  await device.pick("Swimming");
+  await device.sheet.getByLabel("What did you do?").fill("20 lengths");
+
+  await family.release();
+  await look("visible");
+  await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting))).toBe(true);
+  await expect(released).toHaveCount(0); // nobody is interrupted part-way
+  await expect(device.sheet.getByLabel("What did you do?")).toHaveValue("20 lengths");
+
+  await Promise.all([page.waitForEvent("load"), look("hidden")]);
+  await expect(released).toHaveAttribute("content", "2");
+  await expect(device.strip).toContainText("1 activity is not saved yet");
+  await expect(page.getByRole("button", { name: /Switch profile.*Tess|Tess.*Switch profile/ })).toBeVisible();
+  // The form comes back by itself, as it was left.
+  await expect(device.sheet.getByLabel("What did you do?")).toHaveValue("20 lengths");
+  await expect(device.sheet.getByRole("radio", { name: "Swimming" })).toBeChecked();
+  await device.page.goBack();
+
+  await family.network("ok");
+  await expect(device.strip).toHaveCount(0, { timeout: 20_000 });
+  expect((await family.snapshot()).activities).toMatchObject([{ type: "running", minutes: 45, recordedBy: family.id("Tess") }]);
+});
 
 test("every screen passes the accessibility checks, contrast included", async ({ phone, family }) => {
   await busy(family);

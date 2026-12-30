@@ -1,11 +1,21 @@
-# The family's real challenge. Never runs by itself: someone starts it by hand, from main, and types the word.
+# The family's real challenge. Never runs by itself: someone starts it by hand.
+#
+#   check the settings   reads the production settings and deployment, and changes nothing
+#   release              puts one approved commit, named in full, on the family's site; from main only
+#
+# Going back a version is the same: release the earlier commit.
 name: Deploy to production
 on:
   workflow_dispatch:
     inputs:
-      confirm:
-        description: 'Type "production" to put this version on the family’s site'
-        required: true
+      do:
+        description: What to do
+        type: choice
+        options: [check the settings, release]
+        default: check the settings
+      commit:
+        description: To release, the approved commit (all 40 characters)
+        required: false
 
 permissions:
   contents: read
@@ -15,21 +25,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  confirm:
+  settings:
+    if: inputs.do != 'release' && github.repository == 'TacEdge/Workout'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 10
+    environment: tac-edge-workout-production
     steps:
-      - name: Check this was meant
-        run: |
-          [ "$CONFIRM" = "production" ] || { echo 'Nothing was deployed: the confirmation was not "production".'; exit 1; }
-          [ "$REF" = "refs/heads/main" ] || { echo "Nothing was deployed: production is released from main only."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Read the production settings, changing nothing
+        run: node --import tsx scripts/release.ts production --check
         env:
-          CONFIRM: ${{ inputs.confirm }}
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_PROD_DEPLOY_KEY }}
+          FAMILY_NAMES: ${{ secrets.FAMILY_NAMES }}
+          FAMILY_CODE: ${{ secrets.FAMILY_CODE }}
+
+  approved:
+    if: inputs.do == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that this commit was named, and is on main
+        run: |
+          [ "$REF" = "refs/heads/main" ] || { echo "Nothing was deployed: production is released from main only."; exit 1; }
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Nothing was deployed: name the approved commit, all 40 characters."; exit 1; }
+          git merge-base --is-ancestor "$COMMIT" HEAD || { echo "Nothing was deployed: that commit is not on main."; exit 1; }
+        env:
+          COMMIT: ${{ inputs.commit }}
           REF: ${{ github.ref }}
 
   check:
-    needs: confirm
+    needs: approved
     uses: ./.github/workflows/check.yml
+    with:
+      commit: ${{ inputs.commit }}
 
   deploy:
     needs: check
@@ -42,6 +81,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

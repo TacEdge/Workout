@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { familyStats } from "../shared/stats";
-import { CHALLENGE, CODE, PEOPLE, freshKey, freshToken, nz, phone, setUp } from "./helpers";
+import { CHALLENGE, CODE, PEOPLE, freshKey, freshToken, modules, nz, phone, setUp } from "./helpers";
 
 const code = (value: string) => expect.objectContaining({ data: expect.objectContaining({ code: value }) });
 
@@ -93,6 +93,24 @@ describe("private access", () => {
     await t.mutation(api.family.leave, { token: a.token });
     expect(await t.query(api.family.snapshot, { token: a.token })).toBeNull();
     expect((await b.see()).activities).toHaveLength(1);
+  });
+});
+
+describe("what a stranger can reach", () => {
+  it("is these nine functions and no others, and every one asks for the code or a phone's own key", async () => {
+    const reachable: string[] = [];
+    for (const [path, load] of Object.entries(modules)) {
+      if (/_generated|convex\.config/.test(path)) continue;
+      for (const [name, fn] of Object.entries((await load()) as Record<string, { isPublic?: boolean; exportArgs?: () => string }>)) {
+        if (!fn?.isPublic) continue;
+        reachable.push(`${/([^/]+)\.ts$/.exec(path)?.[1]}.${name}`);
+        expect(JSON.parse(fn.exportArgs?.() ?? "{}"), name).toMatchObject({ value: { token: { optional: false } } });
+      }
+    }
+    expect(reachable.sort()).toEqual([
+      "activities.add", "activities.edit", "activities.highFive", "activities.remove",
+      "family.chooseProfile", "family.join", "family.leave", "family.setGoal", "family.snapshot",
+    ]);
   });
 });
 
@@ -306,7 +324,9 @@ describe("set-up", () => {
       timeZone: "Pacific/Auckland",
       participants: 6,
       devices: 0,
+      goals: 0,
       activities: 0,
+      deleted: 0,
     });
     const a = await phone(t, "Aroha");
     await a.add();
@@ -315,6 +335,35 @@ describe("set-up", () => {
     const s = await a.see();
     expect(s.participants[0]?.name).toBe("Aroha Mae");
     expect(s.activities[0]?.participantIds).toEqual([s.participants[0]?.id]);
+  });
+
+  it("refuses to move records to someone else, or leave them outside the dates, and then changes nothing", async () => {
+    const t = await setUp();
+    const a = await phone(t, "Aroha");
+    await a.add();
+    const before = await a.see();
+    const [first = "", second = "", ...rest] = PEOPLE;
+    const wrong = [
+      { participants: [second, first, ...rest] },
+      { participants: [second, "Someone New", ...rest] },
+      { startDate: "2027-01-03" },
+      { startDate: "2027-02-02", endDate: "2027-02-14", name: "Another" },
+    ];
+    for (const w of wrong) await expect(t.mutation(internal.setup.configure, { ...CHALLENGE, ...w }), JSON.stringify(w)).rejects.toThrow();
+    expect(await a.see()).toEqual(before);
+  });
+
+  it("run again exactly as it was, in the middle of a challenge, changes nothing at all", async () => {
+    const t = await setUp();
+    const a = await phone(t, "Aroha");
+    await a.add({ who: ["Aroha", "Tess"], note: "3 × 10 press-ups\n3 × 10 lunges" });
+    await t.mutation(api.family.setGoal, { token: a.token, goal: { type: "days", target: 5 } });
+    const gone = await a.add();
+    await t.mutation(api.activities.remove, { token: a.token, id: gone });
+    const before = await a.see();
+    for (let i = 0; i < 3; i += 1) await t.mutation(internal.setup.configure, CHALLENGE);
+    expect(await a.see()).toEqual(before);
+    expect(await t.query(internal.setup.status, { slug: CHALLENGE.slug })).toMatchObject({ participants: 6, devices: 1, goals: 1, activities: 1, deleted: 1 });
   });
 
   it("a new code stops new phones on the old link; signing everyone out stops the rest", async () => {
