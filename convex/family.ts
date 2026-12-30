@@ -63,6 +63,7 @@ export const snapshot = query({
         id: p._id,
         name: p.name,
         avatar: p.avatar,
+        picture: p.picture ?? null,
         goal: p.goal ?? null,
         joined: p.joinedAt !== undefined,
       })),

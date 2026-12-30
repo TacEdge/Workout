@@ -20,7 +20,7 @@ export function HeroBar() {
   return (
     <header className="hero-bar">
       <Brand />
-      <button type="button" className="me" onClick={() => openSheet({ name: "profile" })} aria-label={`${me.name}. Switch profile and settings`}>
+      <button type="button" className="me" onClick={() => openSheet({ name: "profile" })} aria-label={`${me.name}. Switch profile, picture and settings`}>
         <Avatar person={me} size={44} />
       </button>
     </header>

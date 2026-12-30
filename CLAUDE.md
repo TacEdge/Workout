@@ -25,10 +25,11 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging an act
 
 - `shared/`: rules used by both sides. `dates.ts` (days are `YYYY-MM-DD` in the challenge's own time zone,
   never the phone's), `model.ts` (types, limits, `inputProblem`), `stats.ts`, `achievements.ts`, `csv.ts`.
-- `convex/`: `schema.ts`; `family.ts` and `activities.ts` (what phones may call, each checked by
+  `picture.ts` (what a profile picture is, and how anything else in the file is taken out).
+- `convex/`: `schema.ts`; `family.ts`, `activities.ts` and `pictures.ts` (what phones may call, each checked by
   `lib/access.ts`); `setup.ts` (internal, for a release only); `convex.config.ts` serves the website too.
 - `src/data/`: `family.tsx` (the live snapshot and every change), `outbox.ts` (workouts on their way),
-  `session.ts`. `src/screens/`, `src/sheets/`, `src/ui/`, `src/styles/`.
+  `pictures.ts` (everyone's picture, kept on the phone), `session.ts`. `src/screens/`, `src/sheets/`, `src/ui/`, `src/styles/`.
 - `dev/local-convex.ts`: runs the real functions on this computer and speaks Convex's sync protocol, so the
   built app can be tested with no account. `/__test/…` sets its clock and network. Never deployed.
 - `dev/icons.ts`: draws the home-screen icons (Family of Peaks) into `public/`. A changed drawing needs new file names.
@@ -53,6 +54,13 @@ Enjoyment, Inclusion, Connection and Value. Remove before adding. Logging an act
   "Save for Poppy", the confirmation "Saved for Poppy" (`savedWords` in `src/data/family.tsx`).
 - **A high five is told to whoever it was for** (`src/ui/HighFiveNews.tsx`), once per phone, and never
   replays the past on a new phone.
+- **A profile picture is private, small and separate.** The phone crops it and draws it afresh (`src/lib/picture.ts`);
+  the server strips and checks it again; it is stored as bytes in `pictures`, never in file storage, because a
+  storage address opens for anyone who has it. The snapshot carries only its id, which changes with the picture, and
+  each phone fetches each one once. The animal (`avatar`) is always there underneath. Everything draws a face
+  through `Avatar`; the keepsake picture (`src/lib/poster.ts`) draws its own.
+- **An update never lands while someone is changing their picture** (`src/main.tsx`): opening the camera hides the app,
+  which is when updates are applied.
 - **Deletes are marks** (`deletedAt`), so a late retry cannot bring a workout back.
 - **iPhone home-screen apps have their own storage.** In an iPhone browser the code stays in the address and
   the manifest link is removed, so the home-screen app opens at that address and lets itself in

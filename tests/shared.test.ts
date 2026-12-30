@@ -3,13 +3,14 @@ import { earnedAchievements, type AchievementKey } from "../shared/achievements"
 import { activityCsv } from "../shared/csv";
 import { dayIn, dayRange, daysBetween, isDay, longDay, rangeLabel, relativeDay, startOfDay } from "../shared/dates";
 import { ACTIVITY_TYPES, MAX_NOTE, NOTE_EXAMPLE, QUICK_MINUTES, inputProblem, mayCorrect, tidyCode, tidyNote, type Activity, type Challenge, type Participant } from "../shared/model";
+import { drag, firstCrop, within } from "../src/lib/picture";
 import { activities, activityLabel, sharedLabel } from "../shared/words";
 import { challengeProgress, duration, familyStats, likelyDuplicate, nameList, newestFirst } from "../shared/stats";
 import { nz } from "./helpers";
 
 const NZ = "Pacific/Auckland";
 const challenge: Challenge = { id: "c", name: "Family Fitness Challenge", startDate: "2027-01-02", endDate: "2027-01-14", timeZone: NZ };
-const people: Participant[] = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, name: id.toUpperCase(), avatar: "kiwi", goal: null, joined: true }));
+const people: Participant[] = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id, name: id.toUpperCase(), avatar: "kiwi", picture: null, goal: null, joined: true }));
 
 let clock = nz("2027-01-02T08:00:00");
 const act = (date: string, who: string[], more: Partial<Activity> = {}): Activity => ({
@@ -251,5 +252,30 @@ describe("what did you do", () => {
       expect(NOTE_EXAMPLE[type].length, type).toBeLessThanOrEqual(37);
     }
     expect(NOTE_EXAMPLE.strength).toBe("e.g. 3 × 10 press-ups, 3 × 10 lunges");
+  });
+});
+
+describe("lining up a picture", () => {
+  const tall = { width: 900, height: 1600 };
+
+  it("starts wide, a little above the middle of a tall photo", () => {
+    expect(firstCrop(tall)).toEqual({ x: 450, y: 672, zoom: 1 });
+    expect(firstCrop({ width: 1600, height: 900 })).toEqual({ x: 800, y: 450, zoom: 1 });
+  });
+
+  it("never shows past the edge, or closer than it can stay sharp", () => {
+    expect(within(tall, { x: -50, y: 9999, zoom: 2 })).toEqual({ x: 225, y: 1375, zoom: 2 });
+    expect(within(tall, { x: 450, y: 800, zoom: 40 }).zoom).toBe(4);
+    expect(within(tall, { x: 0, y: 0, zoom: 0.2 })).toEqual({ x: 450, y: 450, zoom: 1 });
+  });
+
+  it("keeps what is under the fingers under them", () => {
+    // One finger, a third of the way across the window: the picture moves by as much.
+    expect(drag(tall, { x: 450, y: 800, zoom: 1 }, 300, { x: 150, y: 150, spread: 0 }, { x: 150, y: 50, spread: 0 })).toEqual({ x: 450, y: 1100, zoom: 1 });
+    // Two, twice as far apart, about a point that is not the middle.
+    const before = { x: 450, y: 800, zoom: 1 };
+    const after = drag(tall, before, 300, { x: 200, y: 150, spread: 50 }, { x: 200, y: 150, spread: 100 });
+    expect(after.zoom).toBe(2);
+    expect(before.x + (200 - 150) * (900 / 300)).toBe(after.x + (200 - 150) * (450 / 300));
   });
 });

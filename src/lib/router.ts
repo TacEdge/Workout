@@ -16,6 +16,7 @@ export type SheetName =
   | { name: "session"; id: string }
   | { name: "day"; personId: string; day: string }
   | { name: "profile" }
+  | { name: "picture" }
   | { name: "goal" }
   | { name: "install" }
   | { name: "waiting" };

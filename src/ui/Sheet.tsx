@@ -19,9 +19,10 @@ export function Sheet({ title, children, foot, tall = false }: SheetProps) {
     const dialog = ref.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
-    heading.current?.focus();
     return () => dialog.close();
   }, []);
+  // On opening, and when the same sheet moves on to its next step.
+  useLayoutEffect(() => heading.current?.focus(), [title]);
 
   return (
     <dialog

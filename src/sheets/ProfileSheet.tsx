@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, Smartphone, Target, UserPlus } from "lucide-react";
+import { Camera, LogOut, Smartphone, Target, UserPlus } from "lucide-react";
 import { useConvex } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { PRODUCT } from "../../shared/product";
@@ -41,7 +41,6 @@ export function ProfileSheet() {
   const [leaving, setLeaving] = useState(false);
 
   const change = async (id: string): Promise<void> => {
-    if (id === me.id) return;
     const result = await chooseProfile(id);
     if (result.state === "saved") {
       closeSheet();
@@ -58,16 +57,33 @@ export function ProfileSheet() {
 
   return (
     <Sheet title="Who is using this phone?">
-      <ul className="profiles">
-        {participants.map((p) => (
-          <li key={p.id}>
-            <button type="button" aria-pressed={p.id === me.id} onClick={() => void change(p.id)}>
-              <Avatar person={p} size={64} done={p.id === me.id} />
-              <span>{p.name}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <button type="button" className="my-face" onClick={() => openSheet({ name: "picture" })}>
+        <span className="my-face-picture">
+          <Avatar person={me} size={96} />
+          <span className="my-face-badge">
+            <Camera size={18} aria-hidden="true" />
+          </span>
+        </span>
+        <span className="my-face-text">
+          <b>{me.name}</b>
+          <span>Change my picture</span>
+        </span>
+      </button>
+      <section className="switch" aria-labelledby="switch">
+        <h3 id="switch">Someone else?</h3>
+        <ul className="profiles">
+          {participants
+            .filter((p) => p.id !== me.id)
+            .map((p) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => void change(p.id)}>
+                  <Avatar person={p} size={56} />
+                  <span>{p.name}</span>
+                </button>
+              </li>
+            ))}
+        </ul>
+      </section>
       <ul className="menu">
         <li>
           <button type="button" onClick={() => openSheet({ name: "goal" })}>

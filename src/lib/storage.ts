@@ -8,6 +8,7 @@ export const KEYS = {
   draft: "workout.draft",
   seen: "workout.seen",
   fives: "workout.fives",
+  pictures: "workout.pictures",
 } as const;
 
 export const read = <T>(key: string): T | null => {

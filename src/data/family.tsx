@@ -4,7 +4,7 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { earnedAchievements, type Earned } from "../../shared/achievements";
 import { dayIn, relativeDay } from "../../shared/dates";
-import { ACTIVITY_LABEL, type Activity, type ActivityInput, type Challenge, type Goal, type Participant, type Snapshot } from "../../shared/model";
+import { ACTIVITY_LABEL, type Activity, type ActivityInput, type AvatarKey, type Challenge, type Goal, type Participant, type Snapshot } from "../../shared/model";
 import { challengeProgress, duration, familyStats, type FamilyStats, type Progress } from "../../shared/stats";
 import { useNow } from "../lib/clock";
 import { randomKey } from "../lib/platform";
@@ -12,6 +12,7 @@ import { KEYS, read, write } from "../lib/storage";
 import { toast } from "../ui/toast";
 import { refusal } from "./errors";
 import { outbox, useOutbox, type Waiting } from "./outbox";
+import { pictures } from "./pictures";
 import { session } from "./session";
 
 /** How long a save may take before the person is told it has not happened yet. */
@@ -49,6 +50,9 @@ interface FamilyData {
   highFive: (id: string, on: boolean) => Promise<void>;
   chooseProfile: (id: string) => Promise<SaveResult>;
   setGoal: (goal: Pick<Goal, "type" | "target"> | null) => Promise<SaveResult>;
+  savePicture: (jpeg: ArrayBuffer) => Promise<SaveResult>;
+  /** An animal instead of a picture. */
+  chooseAnimal: (animal: AvatarKey) => Promise<SaveResult>;
 }
 
 const Context = createContext<FamilyData | null>(null);
@@ -124,6 +128,28 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
     if (answer === null) session.end("This phone needs the family link again.");
     else if (answer) write(KEYS.snapshot, answer);
   }, [answer]);
+
+  // Pictures travel apart from the snapshot, once each, so the records stay light.
+  const wanted = answer?.participants.map((p) => `${p.id} ${p.picture ?? ""}`).join();
+  const people = useRef<Participant[]>([]);
+  people.current = answer?.participants ?? [];
+  useEffect(() => {
+    if (!wanted || !connected) return;
+    let over = false;
+    pictures.only(people.current);
+    for (const { id: personId, picture } of people.current) {
+      if (!picture || pictures.has(personId, picture)) continue;
+      convex.query(api.pictures.get, { token, id: picture as Id<"pictures"> }).then(
+        (jpeg) => {
+          if (jpeg && !over) pictures.keep(personId, picture, jpeg);
+        },
+        () => undefined, // their animal shows instead
+      );
+    }
+    return () => {
+      over = true;
+    };
+  }, [wanted, connected, convex, token]);
 
   const snapshot = answer ?? kept;
   const challengeId = snapshot?.challenge.id;
@@ -267,6 +293,15 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
     [change, convex, token],
   );
 
+  const savePicture = useCallback(
+    (picture: ArrayBuffer) => change(() => convex.mutation(api.pictures.save, { token, picture })),
+    [change, convex, token],
+  );
+  const chooseAnimal = useCallback(
+    (animal: AvatarKey) => change(() => convex.mutation(api.pictures.chooseAnimal, { token, animal })),
+    [change, convex, token],
+  );
+
   // A high five shows at once, and goes again if the server does not take it.
   const highFiveMutation = useMutation(api.activities.highFive).withOptimisticUpdate((store, { id, on }) => {
     const before = store.getQuery(api.family.snapshot, { token });
@@ -323,8 +358,10 @@ export function FamilyProvider({ token, loading, children }: ProviderProps) {
       highFive,
       chooseProfile,
       setGoal,
+      savePicture,
+      chooseAnimal,
     };
-  }, [snapshot, today, now, answer, offline, waiting, record, resend, discard, correct, remove, highFive, chooseProfile, setGoal]);
+  }, [snapshot, today, now, answer, offline, waiting, record, resend, discard, correct, remove, highFive, chooseProfile, setGoal, savePicture, chooseAnimal]);
 
   if (!value || answer === null) return <>{loading(offline)}</>;
   return <Context.Provider value={value}>{children}</Context.Provider>;

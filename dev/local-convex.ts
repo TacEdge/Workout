@@ -22,6 +22,7 @@ const modules: Record<string, () => Promise<Record<string, unknown>>> = {
   "../convex/_generated/server.js": () => import("../convex/_generated/server.js"),
   "../convex/family.ts": () => import("../convex/family"),
   "../convex/activities.ts": () => import("../convex/activities"),
+  "../convex/pictures.ts": () => import("../convex/pictures"),
   "../convex/setup.ts": () => import("../convex/setup"),
 };
 

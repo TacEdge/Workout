@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { CODE, PEOPLE, SAFARI, expect, test, type Backend, type Phone } from "./family";
 
@@ -87,6 +88,16 @@ const everyScreen = async (device: Phone, look: (name: string) => Promise<void>)
   await device.page.goBack();
   await device.page.getByRole("button", { name: /Switch profile/ }).click();
   await look("Profile");
+  await device.sheet.getByRole("button", { name: /Change my picture/ }).click();
+  await look("My picture");
+  await device.sheet.locator("input[type=file]").last().setInputFiles(join(import.meta.dirname, "portrait.jpg"));
+  await expect(device.sheet.getByRole("button", { name: "Save picture" })).toBeInViewport({ ratio: 1 });
+  await look("Move and zoom");
+  await device.sheet.getByRole("button", { name: "Choose another" }).click();
+  await device.sheet.getByRole("button", { name: "Choose an animal" }).click();
+  await look("Choose an animal");
+  await device.page.goBack();
+  await device.page.getByRole("button", { name: /Switch profile/ }).click();
   await device.sheet.getByRole("button", { name: "Set a goal" }).click();
   await look("Goal");
 };

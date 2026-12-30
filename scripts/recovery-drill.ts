@@ -43,10 +43,19 @@ else {
   const client = new ConvexHttpClient(url);
   const token = crypto.randomUUID() + crypto.randomUUID();
   await client.mutation(api.family.join, { code: challenge.code, token });
+  // Someone has a photo too: it has to come back as it was.
+  const [someone] = ((await client.query(api.family.snapshot, { token })) ?? stop("the family could not be read.")).participants;
+  await client.mutation(api.family.chooseProfile, { token, participantId: someone?.id as Id<"participants"> });
+  await client.mutation(api.pictures.save, { token, picture: new Uint8Array(readFileSync("dev/face.jpg")).buffer });
+  const face = async (id: string | null | undefined): Promise<string> => {
+    const jpeg = id ? await client.query(api.pictures.get, { token, id: id as Id<"pictures"> }) : null;
+    return jpeg ? Buffer.from(jpeg).toString("base64") : stop("the photo could not be read.");
+  };
   const see = async (): Promise<Snapshot> => (await client.query(api.family.snapshot, { token })) ?? stop("the family could not be read.");
   const count = (): string => convex("run", "setup:status", JSON.stringify({ slug: challenge.slug })).trim();
 
   const [before, counted] = [await see(), count()];
+  const photo = await face(before.participants[0]?.picture);
   const folder = mkdtempSync(join(tmpdir(), "drill-"));
   const copy = join(folder, "copy.zip");
   convex("export", "--path", copy);
@@ -66,14 +75,16 @@ else {
     await as(second.participantIds[0]);
     await client.mutation(api.activities.remove, { token, id: second.id as Id<"activities"> });
   }
+  await client.mutation(api.family.chooseProfile, { token, participantId: someone?.id as Id<"participants"> });
+  await client.mutation(api.pictures.chooseAnimal, { token, animal: "kea" });
   if (JSON.stringify((await see()).activities) === JSON.stringify(before.activities)) stop("nothing was damaged, so this would prove nothing.");
-  console.log("Damaged: one rewritten, one added, one deleted.");
+  console.log("Damaged: one rewritten, one added, one deleted, and a photo taken down.");
 
   convex("import", "--replace", "-y", copy);
   rmSync(folder, { recursive: true });
   const after = await see(); // the phone that was signed in still is
-  if (JSON.stringify(after) !== JSON.stringify(before) || count() !== counted) stop("the restored records are not the same as the copied ones.");
-  console.log("Restored: every person and activity is exactly as it was, and phones are still signed in.");
+  if (JSON.stringify(after) !== JSON.stringify(before) || count() !== counted || (await face(after.participants[0]?.picture)) !== photo) stop("the restored records are not the same as the copied ones.");
+  console.log("Restored: every person, activity and photo is exactly as it was, and phones are still signed in.");
 }
 server.kill();
 process.exit(0);

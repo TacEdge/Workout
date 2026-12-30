@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { expect, test, type Browser, type Download, type Page, type WebSocketRoute } from "@playwright/test";
 import { TRY_OUT } from "../../dev/example";
 import { Phone } from "../family";
@@ -180,4 +181,37 @@ test("a lost signal, live: kept on the phone, never called saved, then recorded 
   await deleteIt(one, first, /Hiking/);
   await deleteIt(one, second, /Hiking/);
   for (const phone of [one, two]) await signOut(phone);
+});
+
+test("a photo reaches the other phone, survives a refresh, and is gone once an animal is chosen", async ({ browser }) => {
+  const one = await new Phone(await newPhone(browser)).open("Tess");
+  const two = await new Phone(await newPhone(browser)).open("Max");
+  const hers = two.page.locator("img.avatar-face");
+  await two.go("Family");
+  await expect(two.page.locator(".matrix")).toBeVisible();
+  const before = await hers.count();
+  const change = async (): Promise<void> => {
+    await one.page.getByRole("button", { name: /Switch profile/ }).click();
+    await one.sheet.getByRole("button", { name: /Change my picture/ }).click();
+  };
+
+  await change();
+  const [chooser] = await Promise.all([one.page.waitForEvent("filechooser"), one.sheet.getByRole("button", { name: "Choose a photo" }).click()]);
+  await chooser.setFiles(join(import.meta.dirname, "../portrait.jpg"));
+  const began = Date.now();
+  await one.sheet.getByRole("button", { name: "Save picture" }).click();
+  await expect(one.toast).toContainText("Picture saved");
+  console.log(`Photo saved in ${Date.now() - began} ms`);
+  await expect(hers).toHaveCount(before + 1);
+  console.log(`On the other phone after ${Date.now() - began} ms`);
+  await one.page.reload();
+  await expect(one.page.locator(".me img")).toBeVisible();
+
+  await change();
+  await one.sheet.getByRole("button", { name: "Choose an animal" }).click();
+  await one.sheet.getByRole("button", { name: /^Gecko/ }).click();
+  await expect(one.page.locator(".me img")).toHaveCount(0);
+  await expect(hers).toHaveCount(before);
+  await signOut(one);
+  await signOut(two);
 });

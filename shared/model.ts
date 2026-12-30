@@ -102,6 +102,7 @@ export const goalLimits = (type: GoalType, challengeDays: number): { min: number
 
 export const AVATARS = ["kiwi", "orca", "ruru", "gecko", "korora", "kea"] as const;
 export type AvatarKey = (typeof AVATARS)[number];
+export const ANIMAL: Record<AvatarKey, string> = { kiwi: "Kiwi", orca: "Orca", ruru: "Ruru", gecko: "Gecko", korora: "Kororā", kea: "Kea" };
 
 export interface Challenge {
   id: string;
@@ -115,6 +116,8 @@ export interface Participant {
   id: string;
   name: string;
   avatar: AvatarKey;
+  /** Which picture of their own is showing, if any. It changes when the picture does. */
+  picture: string | null;
   goal: Goal | null;
   /** True once someone has picked this profile on a phone. */
   joined: boolean;

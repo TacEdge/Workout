@@ -65,7 +65,7 @@ For a second pair of eyes, turn on **Required reviewers** in the production envi
 
 | To | Do this |
 |---|---|
-| Fix a name | Change `FAMILY_NAMES`, keeping the order, and release. Records and animals stay with the place in the list. |
+| Fix a name | Change `FAMILY_NAMES`, keeping the order, and release. Records and pictures stay with the place in the list. |
 | Add someone | Add them at the end of `FAMILY_NAMES` and release (six at most). |
 | Change the dates | Edit `challenge.json` and release. |
 | Deal with a link that got out | Change `FAMILY_CODE` and release, then run `setup:signOutEveryone` (below). Send the new link. |
@@ -98,6 +98,14 @@ invented family on a throwaway machine (`scripts/recovery-drill.ts`).
 - There is no limit on how many codes someone may try, so the length of the code is what protects the family.
 - It is made for a family that trusts each other: anyone with the link can choose any profile. An
   activity can be changed only by someone in it or whoever recorded it.
+- A photo is made small on the phone and drawn afresh, so where and when it was taken never leaves the phone,
+  and the server checks that again. It is kept in the database, not as a file: it has no web address, and is
+  given only to a phone that has come in with the family code. Changing it deletes the one before.
+- Choosing a profile says who is using a phone. It does not prove it: anyone with the link can choose any
+  profile, and so change that person's picture. A picture that should not be there can be taken down from
+  any phone: choose that profile, then **Change my picture** → **Choose an animal**.
+- Copies of the data (Backup & Restore) hold the pictures there were at the time, until the copy is deleted. The
+  end-of-challenge picture shows everyone's faces, and goes wherever it is shared.
 - The website's files are public, as any website's are, and contain nothing about the family.
 - Never put a name, the code or a key in this repository, in an issue or in a workflow file. If it is
   public, so are its workflow logs.

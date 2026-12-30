@@ -27,7 +27,8 @@ const client = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string, 
   unsavedChangesWarning: false,
 });
 
-// A new release waits until the app is put away, so it never interrupts someone part-way.
+// A new release waits until the app is put away, so it never interrupts someone part-way. The camera and the
+// photo library put the app away too, so it also waits for whoever is changing their picture.
 const update = registerSW({
   // An app on the home screen can stay open for days, so it looks again each time it is picked up.
   onRegisteredSW(_address, registration) {
@@ -37,7 +38,7 @@ const update = registerSW({
   },
   onNeedRefresh() {
     const apply = (): void => {
-      if (document.visibilityState === "hidden") void update(true);
+      if (document.visibilityState === "hidden" && !document.querySelector(".sheet input[type=file], .cropper")) void update(true);
     };
     document.addEventListener("visibilitychange", apply);
     apply();

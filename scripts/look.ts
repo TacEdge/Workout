@@ -36,7 +36,6 @@ export const lookAsAPhone = async (url: string, family: Family): Promise<string[
     const { challenge, participants, meId } = seen;
     must(participants.length === family.participants.length, "the number of people is wrong");
     must(participants.every((p, i) => p.name === family.participants[i]), "a name, or the order of the names, is wrong");
-    must(new Set(participants.map((p) => p.avatar)).size === participants.length, "two people share an animal");
     must(challenge.startDate === family.startDate && challenge.endDate === family.endDate && challenge.timeZone === family.timeZone, "the dates or time zone are wrong");
     must(meId === null, "a new phone already has a profile");
     const [first] = participants;

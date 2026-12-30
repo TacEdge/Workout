@@ -3,6 +3,7 @@ import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import type { Id } from "../convex/_generated/dataModel";
 import type { ActivityInput, Snapshot } from "../shared/model";
+import { PICTURE_SIDE } from "../shared/picture";
 
 export const modules = import.meta.glob("../convex/**/*.*s");
 
@@ -25,6 +26,25 @@ export const setUp = async () => {
   return t;
 };
 export type Backend = Awaited<ReturnType<typeof setUp>>;
+
+/** The shape of a JPEG, as far as the server reads one. With extras: a place, a note, a thumbnail and something on the end. */
+export const jpeg = ({ width = PICTURE_SIDE, scan = 300, extras = false } = {}): Uint8Array<ArrayBuffer> => {
+  const words = (text: string): number[] => [...text].map((c) => c.charCodeAt(0));
+  const part = (marker: number, body: number[]): number[] => [0xff, marker, (body.length + 2) >> 8, (body.length + 2) & 255, ...body];
+  const size = [8, PICTURE_SIDE >> 8, PICTURE_SIDE & 255, width >> 8, width & 255, 1, 1, 0x11, 0];
+  // Inside the picture itself 0xff is followed by 0, or marks a place to start again.
+  const inside = [1, 2, 0xff, 0, 3, 0xff, 0xd3, 4, ...Array<number>(scan).fill(7)];
+  return new Uint8Array([
+    0xff, 0xd8,
+    ...(extras ? [...part(0xe0, words("JFIF")), ...part(0xe1, words("Exif at home")), ...part(0xfe, words("Secret note"))] : []),
+    ...part(0xdb, [0, ...Array<number>(64).fill(1)]),
+    ...part(0xc0, size),
+    ...(extras ? part(0xed, words("Photoshop")) : []),
+    ...part(0xda, [1, 1, 0, 0, 63, 0]), ...inside,
+    0xff, 0xd9,
+    ...(extras ? words("and a film clip on the end") : []),
+  ]);
+};
 
 let n = 0;
 export const freshToken = (): string => `token-${(n += 1).toString().padStart(40, "0")}`;

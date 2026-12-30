@@ -13,6 +13,7 @@ import { DaySheet } from "./sheets/DaySheet";
 import { GoalSheet } from "./sheets/GoalSheet";
 import { InstallSheet } from "./sheets/InstallSheet";
 import { LogSheet } from "./sheets/LogSheet";
+import { PictureSheet } from "./sheets/PictureSheet";
 import { ProfileSheet } from "./sheets/ProfileSheet";
 import { SessionSheet } from "./sheets/SessionSheet";
 import { WaitingSheet } from "./sheets/WaitingSheet";
@@ -102,6 +103,8 @@ function Sheets() {
       return <DaySheet key={`${sheet.personId}:${sheet.day}`} personId={sheet.personId} day={sheet.day} />;
     case "profile":
       return <ProfileSheet />;
+    case "picture":
+      return <PictureSheet key={me.id} />;
     case "goal":
       return <GoalSheet />;
     case "install":

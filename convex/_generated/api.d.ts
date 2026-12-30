@@ -6,6 +6,7 @@
 import type * as activities from "../activities.js";
 import type * as family from "../family.js";
 import type * as lib_access from "../lib/access.js";
+import type * as pictures from "../pictures.js";
 import type * as setup from "../setup.js";
 
 import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
@@ -14,6 +15,7 @@ declare const fullApi: ApiFromModules<{
   activities: typeof activities;
   family: typeof family;
   "lib/access": typeof lib_access;
+  pictures: typeof pictures;
   setup: typeof setup;
 }>;
 

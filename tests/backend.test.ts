@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
+import { MAX_PICTURE_BYTES } from "../shared/picture";
 import { familyStats } from "../shared/stats";
-import { CHALLENGE, CODE, PEOPLE, freshKey, freshToken, modules, nz, phone, setUp } from "./helpers";
+import { CHALLENGE, CODE, PEOPLE, freshKey, freshToken, jpeg, modules, nz, phone, setUp } from "./helpers";
 
 const code = (value: string) => expect.objectContaining({ data: expect.objectContaining({ code: value }) });
 
@@ -97,7 +98,7 @@ describe("private access", () => {
 });
 
 describe("what a stranger can reach", () => {
-  it("is these nine functions and no others, and every one asks for the code or a phone's own key", async () => {
+  it("is these twelve functions and no others, and every one asks for the code or a phone's own key", async () => {
     const reachable: string[] = [];
     for (const [path, load] of Object.entries(modules)) {
       if (/_generated|convex\.config/.test(path)) continue;
@@ -110,6 +111,7 @@ describe("what a stranger can reach", () => {
     expect(reachable.sort()).toEqual([
       "activities.add", "activities.edit", "activities.highFive", "activities.remove",
       "family.chooseProfile", "family.join", "family.leave", "family.setGoal", "family.snapshot",
+      "pictures.chooseAnimal", "pictures.get", "pictures.save",
     ]);
   });
 });
@@ -130,6 +132,79 @@ describe("profiles", () => {
     const after = await a.see();
     expect(after.meId).toBe(a.id("Max"));
     expect(after.participants.filter((p) => p.joined).map((p) => p.name)).toEqual(["Tess", "Max"]);
+  });
+});
+
+describe("pictures", () => {
+  const photo = (more = {}) => jpeg(more).buffer;
+  const pictureOf = async (p: Awaited<ReturnType<typeof phone>>, who: string) =>
+    ((await p.see()).participants.find((x) => x.name === who)?.picture ?? null) as Id<"pictures"> | null;
+
+  it("keeps a photo for whoever is using the phone, and shows it to the family only", async () => {
+    const t = await setUp();
+    const a = await phone(t, "Tess");
+    const b = await phone(t, "Ben");
+    await t.mutation(api.family.setGoal, { token: a.token, goal: { type: "days", target: 5 } });
+    await a.add();
+    const before = await b.see();
+    await t.mutation(api.pictures.save, { token: a.token, picture: photo() });
+
+    const id = await pictureOf(b, "Tess");
+    if (!id) throw new Error("no picture");
+    expect(new Uint8Array((await t.query(api.pictures.get, { token: b.token, id })) ?? new ArrayBuffer(0))).toEqual(jpeg());
+    // Goal, activities, profiles and everyone else are untouched.
+    expect(await b.see()).toEqual({ ...before, participants: before.participants.map((p) => (p.name === "Tess" ? { ...p, picture: id } : p)) });
+
+    // A stranger, a phone that has left, and another family that somehow has the picture's id.
+    expect(await t.query(api.pictures.get, { token: freshToken(), id })).toBeNull();
+    await expect(t.mutation(api.pictures.save, { token: freshToken(), picture: photo() })).rejects.toEqual(code("signed-out"));
+    await expect(t.mutation(api.pictures.chooseAnimal, { token: freshToken(), animal: "orca" })).rejects.toEqual(code("signed-out"));
+    await expect(t.mutation(api.pictures.save, { token: (await phone(t)).token, picture: photo() })).rejects.toEqual(code("choose-profile"));
+    await t.mutation(internal.setup.configure, { ...CHALLENGE, slug: "other", code: "AAAA-BBBB-CCCC", participants: ["Zed", "Yan"] });
+    const token = freshToken();
+    await t.mutation(api.family.join, { code: "AAAA-BBBB-CCCC", token });
+    expect(await t.query(api.pictures.get, { token, id })).toBeNull();
+    await t.mutation(api.family.leave, { token: b.token });
+    expect(await t.query(api.pictures.get, { token: b.token, id })).toBeNull();
+  });
+
+  it("keeps one each, and none once an animal is chosen", async () => {
+    const t = await setUp();
+    const a = await phone(t, "Tess");
+    await t.mutation(api.pictures.save, { token: a.token, picture: photo() });
+    const first = await pictureOf(a, "Tess");
+    await t.mutation(api.pictures.save, { token: a.token, picture: photo() });
+    const second = await pictureOf(a, "Tess");
+    expect(second).not.toBe(first);
+    expect(await t.run(async (ctx) => (await ctx.db.query("pictures").collect()).map((p) => p._id))).toEqual([second]);
+    // A release leaves pictures and chosen animals alone.
+    await t.mutation(internal.setup.configure, CHALLENGE);
+    expect(await pictureOf(a, "Tess")).toBe(second);
+    await t.mutation(api.pictures.chooseAnimal, { token: a.token, animal: "orca" });
+    await t.mutation(internal.setup.configure, CHALLENGE);
+    expect((await a.see()).participants.find((p) => p.name === "Tess")).toMatchObject({ avatar: "orca", picture: null });
+    expect(await t.run(async (ctx) => ctx.db.query("pictures").collect())).toEqual([]);
+  });
+
+  it("turns away what is not a small square photo, and the one before stays", async () => {
+    const t = await setUp();
+    const a = await phone(t, "Tess");
+    await t.mutation(api.pictures.save, { token: a.token, picture: photo() });
+    const kept = await pictureOf(a, "Tess");
+    const text = new TextEncoder().encode("<svg onload=alert(1)>");
+    for (const picture of [new ArrayBuffer(0), text.buffer, photo({ width: 4000 }), photo({ scan: MAX_PICTURE_BYTES }), jpeg().slice(0, -2).buffer]) {
+      await expect(t.mutation(api.pictures.save, { token: a.token, picture })).rejects.toEqual(code("invalid"));
+    }
+    expect(await pictureOf(a, "Tess")).toBe(kept);
+  });
+
+  it("keeps nothing the camera wrote, whatever a phone sends", async () => {
+    const t = await setUp();
+    const a = await phone(t, "Tess");
+    await t.mutation(api.pictures.save, { token: a.token, picture: photo({ extras: true }) });
+    const id = await pictureOf(a, "Tess");
+    if (!id) throw new Error("no picture");
+    expect(new Uint8Array((await t.query(api.pictures.get, { token: a.token, id })) ?? new ArrayBuffer(0))).toEqual(jpeg());
   });
 });
 

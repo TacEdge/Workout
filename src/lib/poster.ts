@@ -4,6 +4,7 @@ import type { Challenge, Participant } from "../../shared/model";
 import { TAGLINE } from "../../shared/product";
 import { duration, type FamilyStats } from "../../shared/stats";
 import { activities } from "../../shared/words";
+import { pictures } from "../data/pictures";
 import { peakFaces, ridgePeaks } from "../ui/Ridge";
 import familyFit from "../ui/family-fit.svg";
 import lockup from "../ui/tacedge-lockup-cream.svg";
@@ -155,10 +156,13 @@ export const drawPoster = async ({ challenge, participants, stats, earned, days 
     const x = M + (i % columns) * cell;
     const y = 1072 + Math.floor(i / columns) * 156;
     const { ground, face } = avatarMarkup[person.avatar];
-    const art = await drawSvg(
-      renderToStaticMarkup(createElement("svg", { viewBox: "0 0 64 64" }, createElement("rect", { width: 64, height: 64, fill: ground }), face)),
-      192,
-    );
+    const picture = pictures.of(person);
+    const art = picture
+      ? await loadImage(picture)
+      : await drawSvg(
+          renderToStaticMarkup(createElement("svg", { viewBox: "0 0 64 64" }, createElement("rect", { width: 64, height: 64, fill: ground }), face)),
+          192,
+        );
     c.save();
     c.beginPath();
     c.arc(x + 48, y + 48, 48, 0, Math.PI * 2);

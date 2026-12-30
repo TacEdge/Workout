@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import type { AvatarKey, Participant } from "../../shared/model";
+import { usePicture } from "../data/pictures";
 
-/** Six animals of Aotearoa, one for each person: told apart by shape first, colour second. */
+/** Six animals of Aotearoa, one for each person to start with: told apart by shape first, colour second. */
 
 const INK = "#17210F";
 
@@ -100,21 +101,26 @@ const FACES: Record<AvatarKey, { ground: string; face: ReactElement }> = {
 export const avatarMarkup = FACES;
 
 interface AvatarProps {
-  person: Pick<Participant, "avatar" | "name">;
+  person: Pick<Participant, "id" | "avatar" | "picture">;
   size?: number;
   /** A lime ring with a tick: this person has done it. */
   done?: boolean;
 }
 
-/** Decorative wherever the name is beside it; the caller names it otherwise. */
+/** Their own picture, or their animal. Decorative wherever the name is beside it; the caller names it otherwise. */
 export function Avatar({ person, size = 44, done = false }: AvatarProps) {
   const { ground, face } = FACES[person.avatar];
+  const picture = usePicture(person);
   return (
     <span className="avatar" data-done={done || undefined} style={{ width: size, height: size }}>
-      <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-        <rect width="64" height="64" fill={ground} />
-        {face}
-      </svg>
+      {picture ? (
+        <img className="avatar-face" src={picture} width={size} height={size} alt="" draggable={false} />
+      ) : (
+        <svg className="avatar-face" viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
+          <rect width="64" height="64" fill={ground} />
+          {face}
+        </svg>
+      )}
       {done && (
         <svg className="avatar-tick" viewBox="0 0 20 20" aria-hidden="true">
           <circle cx="10" cy="10" r="9" />

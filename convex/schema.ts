@@ -25,11 +25,20 @@ export default defineSchema({
   participants: defineTable({
     challengeId: v.id("challenges"),
     name: v.string(),
+    /** The animal: what shows until there is a picture, and again when there is not. */
     avatar,
+    picture: v.optional(v.id("pictures")),
     order: v.number(),
     goal: v.optional(v.object({ type: goalType, target: v.number(), setAt: v.number() })),
     joinedAt: v.optional(v.number()),
   }).index("by_challenge", ["challengeId", "order"]),
+
+  /** A person's own picture: at most one each, small, and never given a web address. */
+  pictures: defineTable({
+    challengeId: v.id("challenges"),
+    participantId: v.id("participants"),
+    jpeg: v.bytes(),
+  }).index("by_participant", ["participantId"]),
 
   /**
    * One row per session. A family workout is one row naming everyone in it, so correcting or

@@ -12,6 +12,10 @@
 On an iPhone, open the link in **Safari** first. If the new icon ever asks for the family code, it is
 the last part of the family link, after `join=`; you can paste the whole link.
 
+**Make it yours, if you like.** Tap your picture at the top right, then **Change my picture**. Take a photo,
+choose one you have, or pick an animal. You can change it back at any time. Only phones with the family
+link can see it.
+
 ### Log an activity
 
 Tap the green **+**, then what you did, how long, and **Save**. Any movement counts: a walk, a swim,

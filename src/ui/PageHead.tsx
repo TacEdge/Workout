@@ -10,7 +10,7 @@ export function PageHead({ title, children }: { title: string; children?: ReactN
     <header className="page-head">
       <div className="page-head-row">
         <h1>{title}</h1>
-        <button type="button" className="me" onClick={() => openSheet({ name: "profile" })} aria-label={`${me.name}. Switch profile and settings`}>
+        <button type="button" className="me" onClick={() => openSheet({ name: "profile" })} aria-label={`${me.name}. Switch profile, picture and settings`}>
           <Avatar person={me} size={44} />
         </button>
       </div>

@@ -857,7 +857,7 @@
     text-align: center;
   }
   .faces .avatar,
-  .faces .avatar svg:first-child {
+  .faces .avatar .avatar-face {
     width: 76px !important;
     height: 76px !important;
   }
@@ -996,7 +996,7 @@
     gap: 0;
   }
   .person-tabs .avatar,
-  .person-tabs .avatar svg:first-child,
+  .person-tabs .avatar .avatar-face,
   .person-tabs i {
     width: 34px !important;
     height: 34px !important;

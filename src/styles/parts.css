@@ -75,8 +75,19 @@
   flex: none;
   border-radius: 50%;
 }
-.avatar > svg:first-child {
+.avatar > .avatar-face {
+  display: block;
   border-radius: 50%;
+}
+img.avatar-face {
+  object-fit: cover;
+  background: var(--te-line);
+  /* So a pale photo still has an edge on a pale page. */
+  outline: 1px solid rgba(17, 36, 17, 0.16);
+  outline-offset: -1px;
+  /* Holding a finger on a face must not offer to save the picture. */
+  pointer-events: none;
+  -webkit-touch-callout: none;
 }
 .avatar[data-done]::before {
   content: "";
